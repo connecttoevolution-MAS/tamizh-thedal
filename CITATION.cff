@@ -9,11 +9,14 @@ authors:
     given-names: "Sathish"
 date-released: 2026-12-01
 license: MIT
-repository-code: "https://github.com/connecttoevolution-MAS/tamizh-thedal"
+url: "[https://tamizh-thedal.pages.dev](https://tamizh-thedal.pages.dev)"
+repository-code: "[https://github.com/connecttoevolution-MAS/tamizh-thedal](https://github.com/connecttoevolution-MAS/tamizh-thedal)"
 keywords:
   - Tamil
   - Sangam Literature
   - Tolkappiyam
   - Nannool
+  - Tamil-Brahmi
+  - Vatteluttu
   - Corpus Linguistics
   - Natural Language Processing
