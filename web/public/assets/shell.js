@@ -38,8 +38,19 @@ const TTShell = (() => {
     document.body.prepend(bg);
   }
 
+  function mountFooter() {
+    if (document.querySelector('.tt-initiative-footer')) return;
+    const host = document.querySelector('.tt-shell') || document.body;
+    const ft = document.createElement('footer');
+    ft.className = 'tt-initiative-footer';
+    ft.style.cssText = 'margin-top:auto;padding:14px 4px 4px;border-top:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--muted);';
+    ft.innerHTML = '<span><strong style="color:var(--manjal);font-weight:600;">கிரியேட்டிவ் கூடம்</strong> முன்னெடுப்பு · An initiative by <strong style="color:var(--text);font-weight:600;">Creative Koodam</strong></span><span>Open-Source Tamil Linguistic Suite · MIT License</span>';
+    host.appendChild(ft);
+  }
+
   function init() {
     mountBackground();
+    mountFooter();
     applyTheme(getTheme());
     if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
         (navigator.deviceMemory && navigator.deviceMemory <= 2)) {
