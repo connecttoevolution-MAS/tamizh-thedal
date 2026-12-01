@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use Tamizh Thedal (தமிழ் தேடல்) in your research, software, or publications, please cite it as below."
+title: "Tamizh Thedal (தமிழ் தேடல்): Open-Source Tamil Linguistic Corpus, Concordance Explorer, and Interactive Classical Grammar Lab"
+authors:
+  - name: "Creative Koodam"
+    city: "Chennai"
+    country: "IN"
+  - family-names: "K"
+    given-names: "Sathish"
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/connecttoevolution-MAS/tamizh-thedal"
+keywords:
+  - Tamil
+  - Sangam Literature
+  - Tolkappiyam
+  - Nannool
+  - Corpus Linguistics
+  - Natural Language Processing
