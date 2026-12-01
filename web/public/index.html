@@ -23,6 +23,23 @@
     dialog.g { margin: auto; color: var(--text); padding: 24px; max-width: 460px; width: 92%; }
     dialog::backdrop { background: rgba(6, 9, 20, .68); }
     .modal-in { width: 100%; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--glass-border); background: var(--glass); margin: 8px 0; }
+
+    .daily-wrap { padding: 20px 24px; border-radius: 24px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 22px; align-items: center; border: 1px solid rgba(242, 181, 68, .35); }
+    @media (max-width: 860px) { .daily-wrap { grid-template-columns: 1fr; } }
+    .brahmi-stone {
+      padding: 16px 20px; border-radius: 18px; text-align: center;
+      background: linear-gradient(145deg, rgba(25, 167, 160, .12), rgba(242, 181, 68, .12));
+      border: 1px solid var(--glass-border);
+    }
+    .brahmi-glyphs { font-size: clamp(26px, 3.6vw, 38px); letter-spacing: .08em; color: var(--manjal); margin: 8px 0; }
+    .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quiz-opt {
+      padding: 10px 12px; border-radius: 14px; border: 1px solid var(--glass-border);
+      background: var(--glass); color: var(--text); font-weight: 600; font-size: 14px; cursor: pointer; text-align: left;
+    }
+    .quiz-opt:hover { border-color: var(--manjal); }
+    .quiz-opt.correct { background: rgba(143, 209, 106, .24); border-color: var(--sol); color: var(--sol); }
+    .quiz-opt.wrong { background: rgba(239, 68, 68, .2); border-color: #ef4444; }
   </style>
 </head>
 <body>
@@ -33,6 +50,7 @@
         <a class="active" href="/">முகப்பு <span class="sub">Home</span></a>
         <a href="/corpus/">சொல்லகம் <span class="sub">Sollagam</span></a>
         <a href="/grammar/">நூற்பா <span class="sub">Noorpa</span></a>
+        <a href="/scripts/">எழுத்து <span class="sub">Scripts</span></a>
       </nav>
       <div class="tt-controls">
         <button class="tt-pill g" id="donateBtn">Support Trust</button>
@@ -45,11 +63,32 @@
       <div>
         <div style="font-size:13.5px;font-weight:600;letter-spacing:.06em;color:var(--manjal);">AN INITIATIVE BY CREATIVE KOODAM · 100% FREE · SOURCE-VERIFIED</div>
         <h1 class="hub-title">செவ்வியல் தமிழும் இலக்கணமும்</h1>
-        <p style="font-size:18px;color:var(--muted);max-width:560px;">Explore 65 classical Tamil texts by word, concept, and proximity, or walk through Tolkappiyam and Nannool step by step in motion.</p>
+        <p style="font-size:18px;color:var(--muted);max-width:560px;">Explore 66 classical Tamil texts by word, concept, and proximity, or walk through Tolkappiyam and Nannool step by step in motion.</p>
       </div>
       <div class="g olai-leaf float">
         <div style="font-size:12px;font-weight:600;color:var(--manjal);">தமிழ்த் தேடல் · Tamizh Thedal</div>
         <div class="serif" style="font-size:18px;margin-top:6px;">கற்க கசடறக் கற்பவை கற்றபின்<br>நிற்க அதற்குத் தக.</div>
+      </div>
+    </section>
+
+    <section class="g daily-wrap" aria-label="Daily Epigraphy and Sangam Challenge">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="badge live" style="background:rgba(242,181,68,.2);color:var(--manjal);">தினமும் ஒரு தேடல் · Daily Challenge</span>
+          <span id="streakBadge" style="font-size:12.5px;font-weight:700;color:var(--ezhuthu);">🔥 Streak: 0 days</span>
+        </div>
+        <h2 id="dailyPrompt" style="font-size:20px;margin:10px 0 6px;">Decode today's 3rd c. BCE Tamil-Brahmi inscription:</h2>
+        <p id="dailyHint" style="font-size:13.5px;color:var(--muted);margin-bottom:12px;"></p>
+        <div class="quiz-opts" id="dailyOpts"></div>
+        <div id="dailyFeedback" style="font-size:13px;margin-top:10px;color:var(--muted);min-height:20px;"></div>
+      </div>
+      <div class="brahmi-stone">
+        <div id="dailyEraTag" style="font-size:11.5px;font-weight:700;letter-spacing:.05em;color:var(--ezhuthu);"></div>
+        <div id="dailyGlyphs" class="brahmi-glyphs"></div>
+        <div id="dailySub" style="font-size:12.5px;color:var(--muted);"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <a id="dailyExploreLink" class="tt-pill g" style="min-height:32px;padding:4px 12px;font-size:12px;" href="/scripts/">Open in Scripts →</a>
+        </div>
       </div>
     </section>
 
@@ -60,10 +99,10 @@
             <div><h2 style="font-size:22px;">சொல்லகம் · Sollagam</h2><div style="font-size:13px;color:var(--ezhuthu);font-weight:600;">Tool 1 · Corpus Explorer</div></div>
             <span class="badge live">Live</span>
           </div>
-          <p style="font-size:14.5px;color:var(--muted);margin-top:10px;">Search 65 classical Tamil texts by Tamil word, Tanglish, English concept, or proximity, with a full-text book reader.</p>
+          <p style="font-size:14.5px;color:var(--muted);margin-top:10px;">Search 66 classical Tamil texts by Tamil word, Tanglish, English concept, or proximity, with a full-text book reader.</p>
         </div>
         <div style="display:flex;flex-direction:column;gap:14px;">
-          <div class="stat-chips"><span>65 Texts</span><span>754,545 Words</span><span>248,973 Tagged</span></div>
+          <div class="stat-chips"><span>66 Texts</span><span>679,507 Words</span><span>212,046 Lexemes</span></div>
           <a class="btn-nool" href="/corpus/">Open Sollagam →</a>
         </div>
       </article>
@@ -102,6 +141,7 @@
     <a class="active" href="/"><span>முகப்பு</span></a>
     <a href="/corpus/"><span>சொல்லகம்</span></a>
     <a href="/grammar/"><span>நூற்பா</span></a>
+    <a href="/scripts/"><span>எழுத்து</span></a>
   </nav>
 
   <dialog class="g" id="donateModal">
@@ -134,6 +174,100 @@
       try { await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: document.getElementById('fbName').value, note: document.getElementById('fbText').value }) }); } catch (err) {}
       document.getElementById('feedbackModal').close();
     };
+    const DAILY_PUZZLES = [
+      {
+        era: '3RD C. BCE · JAMBAI CAVE INSCRIPTION (VILLUPURAM)',
+        glyphs: '𑀲𑀢𑀺𑀬𑀧𑀼𑀢𑁄 𑀅𑀢𑀺𑀬𑀷𑁆 𑀦𑁂𑀝𑀼𑀫𑀸𑀷𑁆 𑀅𑀜𑁆𑀘𑀺',
+        prompt: 'Which famous Sangam patron is named in this Jambai Tamil-Brahmi inscription?',
+        hint: 'Mentioned alongside "Satiyaputo" (ஸதியபுதோ) — confirming Ashoka’s Rock Edict II.',
+        options: ['அதியமான் நெடுமான் அஞ்சி', 'பாரி வேள்', 'கரிகால் பெருவளத்தான்', 'நெடுஞ்செழியன்'],
+        answer: 0,
+        explain: 'Reads: "Satiyaputo Atiyan Neduman Anji itta Pali" — proving the Sangam chieftain Adiyaman ruled in the 3rd century BCE!',
+        word: 'அதியமான்',
+        link: '/scripts/'
+      },
+      {
+        era: '2ND C. BCE · MANGULAM INSCRIPTION (MADURAI)',
+        glyphs: '𑀦𑁂𑀝𑀼𑀜𑁆𑀘𑁂𑀵𑀺𑀬𑀷𑁆',
+        prompt: 'Decode this Early Pandya royal name carved at Mangulam:',
+        hint: 'Notice the special Tamil-Brahmi letter 𑀵 (ழ) unique to Tamil.',
+        options: ['நெடுஞ்செழியன்', 'இளங்கோவடிகள்', 'பெருஞ்சேரலாதன்', 'முடத்திருமாறன்'],
+        answer: 0,
+        explain: 'Reads "Nedunchezhiyan" (நெடுஞ்செழியன்) — the earliest epigraphic record of the Pandya dynasty in Madurai.',
+        word: 'நெடுஞ்செழியன்',
+        link: '/scripts/'
+      },
+      {
+        era: '1ST C. CE · PUGALUR ARNATARMALAI INSCRIPTION (KARUR)',
+        glyphs: '𑀓𑁄 𑀆𑀢𑀷𑁆 𑀘𑁂𑀮𑁆𑀮𑀺𑀭𑀼𑀫𑁆𑀧𑁄𑀶𑁃',
+        prompt: 'Which Sangam dynasty’s three generations of kings are recorded on this Karur rock?',
+        hint: 'Refers to Ko Athan Sellirumporai (கோ ஆதன் செல்லிரும்பொறை).',
+        options: ['சேர மன்னர்கள் (Cheras)', 'பல்லவர்கள் (Pallavas)', 'சோழர்கள் (Cholas)', 'களப்பிரர்கள் (Kalabhras)'],
+        answer: 0,
+        explain: 'Pugalur confirms the Chera genealogy (Athan Sellirumporai, Perunkadungo, Ilankadungo) celebrated in Patitruppathu!',
+        word: 'இரும்பொறை',
+        link: '/scripts/'
+      },
+      {
+        era: 'SANGAM LEXICON · KURINJI LANDSCAPE',
+        glyphs: '𑀓𑀸𑀦𑁆𑀢𑀴𑁆',
+        prompt: 'Decode this Tamil-Brahmi flower name sacred to Murugan and the Kurinji hills:',
+        hint: 'Known in English as the Glory Lily — featured dozens of times in Kurunthogai & Natrinai.',
+        options: ['காந்தள் (Kaanthal)', 'முல்லை (Mullai)', 'மருதம் (Marutham)', 'நெய்தல் (Neithal)'],
+        answer: 0,
+        explain: 'Reads "Kaanthal" (காந்தள்) — the crimson flame-lily of the Sangam mountain landscape.',
+        word: 'காந்தள்',
+        link: '/corpus/'
+      }
+    ];
+
+    (function initDailyChallenge() {
+      const dayIdx = Math.floor(Date.now() / 86400000) % DAILY_PUZZLES.length;
+      const puz = DAILY_PUZZLES[dayIdx];
+      document.getElementById('dailyEraTag').textContent = puz.era;
+      document.getElementById('dailyGlyphs').textContent = puz.glyphs;
+      document.getElementById('dailyPrompt').textContent = puz.prompt;
+      document.getElementById('dailyHint').textContent = puz.hint;
+      const link = document.getElementById('dailyExploreLink');
+      link.href = puz.link;
+      if (puz.link === '/corpus/') {
+        link.textContent = `Search "${puz.word}" in Sollagam →`;
+        link.onclick = () => localStorage.setItem('sollagam_q', puz.word);
+      }
+
+      const todayKey = new Date().toISOString().slice(0, 10);
+      let streakData = { count: 0, lastDay: '' };
+      try { streakData = JSON.parse(localStorage.getItem('tt_daily_streak') || '{"count":0,"lastDay":""}'); } catch {}
+      document.getElementById('streakBadge').textContent = `🔥 Streak: ${streakData.count} day${streakData.count === 1 ? '' : 's'}`;
+
+      const optsEl = document.getElementById('dailyOpts');
+      puz.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          optsEl.querySelectorAll('.quiz-opt').forEach((b, i) => {
+            b.disabled = true;
+            if (i === puz.answer) b.classList.add('correct');
+            else if (i === idx) b.classList.add('wrong');
+          });
+          const fb = document.getElementById('dailyFeedback');
+          if (idx === puz.answer) {
+            if (streakData.lastDay !== todayKey) {
+              streakData.count += 1;
+              streakData.lastDay = todayKey;
+              localStorage.setItem('tt_daily_streak', JSON.stringify(streakData));
+              document.getElementById('streakBadge').textContent = `🔥 Streak: ${streakData.count} day${streakData.count === 1 ? '' : 's'}`;
+            }
+            fb.innerHTML = `<span style="color:var(--sol);font-weight:700;">சரி! · Correct!</span> ${puz.explain}`;
+          } else {
+            fb.innerHTML = `<span style="color:#f87171;font-weight:700;">Not quite —</span> ${puz.explain}`;
+          }
+        };
+        optsEl.appendChild(btn);
+      });
+    })();
   </script>
 </body>
 </html>

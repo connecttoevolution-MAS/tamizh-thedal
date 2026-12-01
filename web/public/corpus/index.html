@@ -88,6 +88,52 @@
     }
     .book-dd-item:hover { background: var(--glass); }
     .book-dd-item input { accent-color: var(--manjal); width: 15px; height: 15px; cursor: pointer; }
+
+    /* Learner Sandhi Analyzer & Researcher Era Chart */
+    .insight-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    @media (max-width: 720px) { .insight-strip { grid-template-columns: 1fr; } }
+    .insight-box { background: rgba(255,255,255,.035); border: 1px solid var(--glass-border); border-radius: 16px; padding: 10px 12px; }
+    .insight-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .sandhi-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .s-pill { padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+    .s-root { background: rgba(242, 181, 68, .22); color: var(--manjal); border: 1px solid rgba(242, 181, 68, .45); }
+    .s-glide { background: rgba(128, 134, 168, .2); color: var(--text); }
+    .s-suf { background: rgba(25, 167, 160, .2); color: var(--ezhuthu); border: 1px solid rgba(25, 167, 160, .4); }
+    .era-bars { display: flex; flex-direction: column; gap: 4px; }
+    .era-row { display: grid; grid-template-columns: 92px 1fr 34px; gap: 6px; align-items: center; font-size: 11.5px; }
+    .era-track { height: 7px; border-radius: 999px; background: rgba(128,134,168,.18); overflow: hidden; }
+    .era-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ezhuthu), var(--manjal)); }
+
+    /* Card quick actions */
+    .occ-actions { display: inline-flex; gap: 6px; align-items: center; }
+    .mini-act {
+      border: 1px solid var(--glass-border); background: var(--glass); color: var(--text);
+      border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .mini-act:hover { border-color: var(--manjal); color: var(--manjal); }
+    .mini-act.pinned { background: rgba(242, 181, 68, .22); border-color: var(--manjal); color: var(--manjal); }
+
+    /* Researcher Citation Notebook Drawer & Verse Card Modal */
+    .nb-drawer {
+      position: fixed; top: 14px; right: 14px; bottom: 14px; width: min(440px, calc(100vw - 28px));
+      z-index: 80; border-radius: 24px; padding: 16px; display: none; flex-direction: column; gap: 10px;
+      background: var(--surface-flat); border: 1px solid var(--glass-border); box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    }
+    .nb-drawer.open { display: flex; }
+    .nb-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .nb-item { padding: 12px; border-radius: 16px; border: 1px solid var(--glass-border); background: var(--glass); display: flex; flex-direction: column; gap: 6px; }
+    .nb-item textarea { width: 100%; min-height: 46px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(0,0,0,.15); color: var(--text); padding: 6px 8px; font-size: 12.5px; resize: vertical; }
+
+    .card-modal {
+      position: fixed; inset: 0; z-index: 95; background: rgba(10, 12, 26, .78); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .card-modal.open { display: flex; }
+    .card-box {
+      width: min(500px, 100%); border-radius: 24px; padding: 18px; background: var(--surface-flat);
+      border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-box canvas { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--glass-border); }
   </style>
 </head>
 <body>
@@ -105,6 +151,7 @@
         <button class="tt-pill g soll-mode" id="modeLeast">Least Repeated</button>
         <button class="tt-pill g soll-mode" id="modeTagged">Tagged Only</button>
         <button class="tt-pill g soll-mode" id="modeProx">Proximity</button>
+        <button class="tt-pill g" id="openNbBtn">Notebook (<span id="nbCount">0</span>)</button>
         <button class="tt-pill g" id="ttThemeBtn">பகல்</button>
       </div>
     </header>
@@ -212,6 +259,36 @@
   </nav>
 
   <script src="/assets/shell.js"></script>
+  <aside class="nb-drawer" id="nbDrawer" aria-label="Researcher Citation Notebook">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--glass-border);padding-bottom:10px;">
+      <div>
+        <div style="font-weight:700;font-size:17px;color:var(--manjal);">ஆய்வுக் குறிப்பேடு · Citation Notebook</div>
+        <div style="font-size:12px;color:var(--muted);">Pin verses across books & export academic citations</div>
+      </div>
+      <button class="tt-pill g" style="min-height:32px;padding:4px 10px;" id="closeNbBtn">✕</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" id="exportBibBtn">Export BibTeX (.bib)</button>
+      <button class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" id="exportTxtCiteBtn">Copy Citations</button>
+      <button class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" id="clearNbBtn">Clear</button>
+    </div>
+    <div class="nb-list" id="nbList"></div>
+  </aside>
+
+  <div class="card-modal" id="cardModal">
+    <div class="card-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-weight:700;color:var(--manjal);">பகிர் அட்டை · Sangam & Tamil-Brahmi Verse Card</div>
+        <button class="tt-pill g" style="min-height:32px;padding:4px 10px;" id="closeCardModalBtn">✕</button>
+      </div>
+      <canvas id="verseCanvas" width="1080" height="1080"></canvas>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button class="tt-pill g" id="toggleCardThemeBtn">Switch Parchment / Night</button>
+        <button class="tt-pill g soll-mode active" id="downloadCardBtn">Download PNG</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const state = { mode: 'most', offset: 0, limit: 100, selectedWord: '', books: [], currentWords: [], selectedConcBooks: new Set() };
@@ -327,22 +404,225 @@
       if (autoSelectExact) selectWord(autoSelectExact);
     }
 
+    function analyzeTamilSandhi(word) {
+      const rules = [
+        { suf: 'கண்', label: '7th Case Locative (ஏழாம் வேற்றுமை · இடம்)', rule: 'வேற்றுமை உருபு' },
+        { suf: 'உடைய', label: '6th Case Genitive (ஆறாம் வேற்றுமை · உடைமை)', rule: 'வேற்றுமை உருபு' },
+        { suf: 'இன்', label: '5th/6th Case (ஐந்தாம்/ஆறாம் வேற்றுமை)', rule: 'உயிர்வரின் உக்குறள் மெய்விட்டோடும்' },
+        { suf: 'ஆல்', label: '3rd Case Instrumental (மூன்றாம் வேற்றுமை)', rule: 'உடம்படுமெய் புணர்ச்சி' },
+        { suf: 'ஓடு', label: '3rd Case Sociative (மூன்றாம் வேற்றுமை · உடனிகழ்ச்சி)', rule: 'உயிர் ஈற்றுப் புணர்ச்சி' },
+        { suf: 'உடன்', label: '3rd Case Sociative (உடனிகழ்ச்சி)', rule: 'உடம்படுமெய் புணர்ச்சி' },
+        { suf: 'கு', label: '4th Case Dative (நான்காம் வேற்றுமை)', rule: 'நான்காம் வேற்றுமை உருபு' },
+        { suf: 'ஐ', label: '2nd Case Accusative (இரண்டாம் வேற்றுமை)', rule: 'இரண்டாம் வேற்றுமை உருபு' },
+        { suf: 'கள்', label: 'Plural Marker (பன்மை விகுதி)', rule: 'பன்மை ஈறு' },
+        { suf: 'த்', label: 'Geminated Stop (வல்லினம் மிகல்)', rule: 'வல்லினம் மிகும் இடங்கள்' },
+        { suf: 'ப்', label: 'Geminated Stop (வல்லினம் மிகல்)', rule: 'வல்லினம் மிகும் இடங்கள்' },
+        { suf: 'க்', label: 'Geminated Stop (வல்லினம் மிகல்)', rule: 'வல்லினம் மிகும் இடங்கள்' },
+        { suf: 'ம்', label: 'Nominal / Euphonic Ending (மகர ஈறு)', rule: 'மகர ஈற்றுப் புணர்ச்சி' }
+      ];
+      for (const r of rules) {
+        if (word.length > r.suf.length + 1 && word.endsWith(r.suf)) {
+          let stem = word.slice(0, -r.suf.length);
+          let glide = '';
+          if (stem.endsWith('ய்') || stem.endsWith('வ்')) {
+            glide = stem.slice(-2);
+            stem = stem.slice(0, -2);
+          }
+          return { root: stem, glide, suffix: r.suf, label: r.label, rule: r.rule };
+        }
+      }
+      return { root: word, glide: '', suffix: '', label: 'Base / Root Lexeme (பகாப்பதம் / வேர்ச்சொல்)', rule: 'பெயர் / வினை அடிச்சொல்' };
+    }
+
+    function computeEraBreakdown(occs) {
+      const buckets = [
+        { key: 'Sangam', label: 'Sangam (300 BCE–300 CE)', count: 0 },
+        { key: 'Post-Sangam', label: 'Post-Sangam (300–600 CE)', count: 0 },
+        { key: 'Bhakti', label: 'Bhakti Era (600–900 CE)', count: 0 },
+        { key: 'Grammar', label: 'Classical Grammar', count: 0 }
+      ];
+      for (const o of occs) {
+        const col = (o.collection || '').toLowerCase();
+        if (col.includes('ettuthogai') || col.includes('pathupaatu') || col.includes('sentamizh')) buckets[0].count++;
+        else if (col.includes('pathinenkilkanakku') || col.includes('epic')) buckets[1].count++;
+        else if (col.includes('grammar')) buckets[3].count++;
+        else buckets[2].count++;
+      }
+      const max = Math.max(1, ...buckets.map(b => b.count));
+      return buckets.map(b => ({ ...b, pct: Math.round((b.count / max) * 100) }));
+    }
+
+    // Tamil -> 3rd c. BCE Tamil-Brahmi transliterator for shareable cards
+    const BRAHMI_VOWELS = { 'அ':'𑀅','ஆ':'𑀆','இ':'𑀇','ஈ':'𑀈','உ':'𑀉','ஊ':'𑀊','எ':'𑀏','ஏ':'𑀏','ஐ':'𑀐','ஒ':'𑀑','ஓ':'𑀑','ஔ':'𑀒' };
+    const BRAHMI_CONS = {
+      'க':'𑀓','ங':'𑀗','ச':'𑀘','ஞ':'𑀜','ட':'𑀝','ண':'𑀡','த':'𑀢','ந':'𑀦','ன':'𑀷',
+      'ப':'𑀧','ம':'𑀫','ய':'𑀬','ர':'𑀭','ற':'𑀶','ல':'𑀮','ள':'𑀴','ழ':'𑀵','வ':'𑀯','ஸ':'𑀲','ஹ':'𑀳'
+    };
+    const BRAHMI_SIGNS = {
+      'ா':'𑀸','ி':'𑀺','ீ':'𑀻','ு':'𑀼','ூ':'𑀽','ெ':'𑁂','ே':'𑁂','ை':'𑁃','ொ':'𑁄','ோ':'𑁄','ௌ':'𑁅','்':'𑁆'
+    };
+    function toTamilBrahmi(str) {
+      let out = '';
+      for (const ch of str) {
+        if (BRAHMI_VOWELS[ch]) out += BRAHMI_VOWELS[ch];
+        else if (BRAHMI_CONS[ch]) out += BRAHMI_CONS[ch];
+        else if (BRAHMI_SIGNS[ch]) out += BRAHMI_SIGNS[ch];
+        else out += ch;
+      }
+      return out;
+    }
+
+    function getNotebook() {
+      try { return JSON.parse(localStorage.getItem('tt_citation_nb') || '[]'); } catch { return []; }
+    }
+    function saveNotebook(items) {
+      localStorage.setItem('tt_citation_nb', JSON.stringify(items));
+      const el = document.getElementById('nbCount');
+      if (el) el.textContent = String(items.length);
+    }
+    function renderNotebook() {
+      const items = getNotebook();
+      saveNotebook(items);
+      const list = document.getElementById('nbList');
+      if (!list) return;
+      if (!items.length) {
+        list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px;">No pinned citations yet. Click <b>+ Pin</b> on any concordance verse to collect it here.</div>';
+        return;
+      }
+      list.innerHTML = items.map((it, idx) => `
+        <div class="nb-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;color:var(--manjal);font-weight:700;">
+            <span>${esc(it.collection)} / ${esc(it.book_title)} · Line ${it.line_num}</span>
+            <button class="mini-act" data-del-nb="${idx}">Remove</button>
+          </div>
+          <div class="serif" style="font-size:15px;">${esc(it.line_text)}</div>
+          <textarea data-note-nb="${idx}" placeholder="Add research note or parallel reference...">${esc(it.note || '')}</textarea>
+        </div>`).join('');
+      list.querySelectorAll('[data-del-nb]').forEach(btn => btn.onclick = () => {
+        const arr = getNotebook(); arr.splice(+btn.dataset.delNb, 1); saveNotebook(arr); renderNotebook(); renderConcordanceList();
+      });
+      list.querySelectorAll('[data-note-nb]').forEach(ta => ta.oninput = () => {
+        const arr = getNotebook(); if (arr[+ta.dataset.noteNb]) { arr[+ta.dataset.noteNb].note = ta.value; saveNotebook(arr); }
+      });
+    }
+
+    let cardState = { occ: null, word: '', light: false };
+    function drawVerseCard() {
+      const canvas = document.getElementById('verseCanvas');
+      if (!canvas || !cardState.occ) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const light = cardState.light;
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      if (light) { grad.addColorStop(0, '#F7F1E3'); grad.addColorStop(1, '#EADBC0'); }
+      else { grad.addColorStop(0, '#141833'); grad.addColorStop(1, '#1E254B'); }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = light ? 'rgba(154,107,22,0.35)' : 'rgba(242,181,68,0.35)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(48, 48, W - 96, H - 96);
+
+      ctx.fillStyle = light ? '#8F5B10' : '#F2B544';
+      ctx.font = '700 28px "Anek Tamil", sans-serif';
+      ctx.fillText('தமிழ் தேடல் · TAMIZH THEDAL', 90, 125);
+
+      ctx.fillStyle = light ? '#5D5346' : '#9AA3C8';
+      ctx.font = '600 24px "Anek Latin", sans-serif';
+      ctx.fillText(`${cardState.occ.collection} · ${cardState.occ.book_title} (Line ${cardState.occ.line_num})`, 90, 172);
+
+      // Wrap Modern Tamil text
+      ctx.fillStyle = light ? '#1F1B16' : '#F5F7FF';
+      ctx.font = '600 44px "Noto Serif Tamil", serif';
+      const words = cardState.occ.line_text.split(/\s+/);
+      let line = '', y = 310;
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > W - 180) {
+          ctx.fillText(line, 90, y); line = w; y += 68;
+        } else line = test;
+      }
+      if (line) { ctx.fillText(line, 90, y); y += 84; }
+
+      // Tamil-Brahmi transcription strip
+      ctx.fillStyle = light ? '#0F766E' : '#19A7A0';
+      ctx.font = '600 22px "Anek Latin", sans-serif';
+      ctx.fillText('3RD C. BCE TAMIL-BRAHMI SCRIPT', 90, y + 20);
+      ctx.font = '400 34px sans-serif';
+      const brahmi = toTamilBrahmi(cardState.occ.line_text).slice(0, 56);
+      ctx.fillText(brahmi, 90, y + 72);
+
+      ctx.fillStyle = light ? '#5D5346' : '#9AA3C8';
+      ctx.font = '500 22px "Anek Tamil", sans-serif';
+      ctx.fillText('கிரியேட்டிவ் கூடம் · tamizh-thedal.pages.dev', 90, H - 88);
+    }
+
     function renderConcordanceList() {
       const c = state.currentConcordance;
       if (!c) return;
       const sel = state.selectedConcBooks;
       const filtered = sel.size ? c.occurrences.filter(o => sel.has(o.book_id)) : c.occurrences;
-      const cards = filtered.map(o => {
+      const nbKeys = new Set(getNotebook().map(x => `${x.book_id}:${x.line_num}`));
+      const cards = filtered.map((o, idx) => {
         const hl = esc(o.line_text).split(esc(c.word)).join(`<mark>${esc(c.word)}</mark>`);
-        return `<div class="g occ-card" data-book="${o.book_id}" data-line="${o.line_num}">
-          <div class="occ-meta"><span>${esc(o.collection)} / ${esc(o.book_title)} — Line ${o.line_num}</span><span>Open Book →</span></div>
+        const isPinned = nbKeys.has(`${o.book_id}:${o.line_num}`);
+        return `<div class="g occ-card" data-book="${o.book_id}" data-line="${o.line_num}" data-fidx="${idx}">
+          <div class="occ-meta">
+            <span>${esc(o.collection)} / ${esc(o.book_title)} — Line ${o.line_num}</span>
+            <span class="occ-actions">
+              <button type="button" class="mini-act ${isPinned ? 'pinned' : ''}" data-pin="${idx}">${isPinned ? '★ Pinned' : '+ Pin'}</button>
+              <button type="button" class="mini-act" data-card="${idx}">Card</button>
+              <span>Open →</span>
+            </span>
+          </div>
           <div class="serif" style="font-size:16px;">${hl}</div>
         </div>`;
       }).join('');
       const listEl = document.getElementById('concOccList');
       if (listEl) {
         listEl.innerHTML = cards || '<div style="color:var(--muted);font-size:13px;">No occurrences found in the selected books.</div>';
-        listEl.querySelectorAll('.occ-card').forEach(card => card.onclick = () => openReader(+card.dataset.book, +card.dataset.line));
+        listEl.querySelectorAll('.occ-card').forEach(card => {
+          card.onclick = () => openReader(+card.dataset.book, +card.dataset.line);
+        });
+        listEl.querySelectorAll('[data-pin]').forEach(btn => btn.onclick = e => {
+          e.stopPropagation();
+          const occ = filtered[+btn.dataset.pin];
+          if (!occ) return;
+          const nb = getNotebook();
+          const exists = nb.findIndex(x => x.book_id === occ.book_id && x.line_num === occ.line_num);
+          if (exists >= 0) nb.splice(exists, 1);
+          else nb.unshift({ word: c.word, book_id: occ.book_id, collection: occ.collection, book_title: occ.book_title, line_num: occ.line_num, line_text: occ.line_text, note: '' });
+          saveNotebook(nb);
+          renderNotebook();
+          const morph = analyzeTamilSandhi(word);
+      const sBox = document.getElementById('sandhiBox');
+      if (sBox) {
+        sBox.innerHTML = `<span class="s-pill s-root">${esc(morph.root)}</span>`
+          + (morph.glide ? `<span>+</span><span class="s-pill s-glide">${esc(morph.glide)}</span>` : '')
+          + (morph.suffix ? `<span>+</span><span class="s-pill s-suf">${esc(morph.suffix)}</span>` : '');
+        document.getElementById('sandhiDesc').textContent = `${morph.label} · ${morph.rule}`;
+      }
+      const eras = computeEraBreakdown(occs);
+      const eBox = document.getElementById('eraBox');
+      if (eBox) {
+        eBox.innerHTML = eras.map(er => `
+          <div class="era-row">
+            <span style="color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${er.key}</span>
+            <div class="era-track"><div class="era-fill" style="width:${er.pct}%"></div></div>
+            <span style="text-align:right;font-weight:700;">${er.count}</span>
+          </div>`).join('');
+      }
+      renderConcordanceList();
+        });
+        listEl.querySelectorAll('[data-card]').forEach(btn => btn.onclick = e => {
+          e.stopPropagation();
+          const occ = filtered[+btn.dataset.card];
+          if (!occ) return;
+          cardState = { occ, word: c.word, light: false };
+          document.getElementById('cardModal').classList.add('open');
+          drawVerseCard();
+        });
       }
       const refEl = document.getElementById('concRefCount');
       if (refEl) {
@@ -419,6 +699,17 @@
             <button class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" id="exportCsvBtn">Export CSV</button>
             <button class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" id="exportJsonBtn">JSON</button>
             <button class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" id="openNoorpaBtn">நூற்பா ↗</button>
+          </div>
+        </div>
+        <div class="insight-strip">
+          <div class="insight-box">
+            <div class="insight-title"><span>புணர்ச்சிப் பிரிப்பான் · Sandhi & Root</span><span style="color:var(--ezhuthu);">Learner</span></div>
+            <div class="sandhi-pills" id="sandhiBox"></div>
+            <div id="sandhiDesc" style="font-size:11.5px;color:var(--muted);margin-top:5px;"></div>
+          </div>
+          <div class="insight-box">
+            <div class="insight-title"><span>காலவரிசைப் பரவல் · Literary Strata</span><span style="color:var(--manjal);">Research</span></div>
+            <div class="era-bars" id="eraBox"></div>
           </div>
         </div>
         <div class="occ-list" id="concOccList"></div>`;
@@ -630,6 +921,37 @@
       document.getElementById('ctxCopyBtn').onclick = () => {
         closeCtx();
         navigator.clipboard?.writeText(ctxWord);
+      };
+
+      renderNotebook();
+      document.getElementById('openNbBtn').onclick = () => { renderNotebook(); document.getElementById('nbDrawer').classList.add('open'); };
+      document.getElementById('closeNbBtn').onclick = () => document.getElementById('nbDrawer').classList.remove('open');
+      document.getElementById('clearNbBtn').onclick = () => { saveNotebook([]); renderNotebook(); renderConcordanceList(); };
+      document.getElementById('exportBibBtn').onclick = () => {
+        const items = getNotebook();
+        const bib = items.map((it, i) => `@incollection{tamizhthedal_${it.book_id}_${it.line_num}_${i+1},
+  title = {${it.book_title}},
+  booktitle = {${it.collection} (Tamizh Thedal Classical Corpus)},
+  note = {Line ${it.line_num}: "${it.line_text}"${it.note ? ' — ' + it.note : ''}},
+  publisher = {Creative Koodam},
+  url = {https://tamizh-thedal.pages.dev/corpus/}
+}`).join('\n\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([bib], { type: 'text/plain;charset=utf-8' }));
+        a.download = 'tamizh-thedal-citations.bib';
+        a.click();
+      };
+      document.getElementById('exportTxtCiteBtn').onclick = () => {
+        const txt = getNotebook().map(it => `[${it.collection} / ${it.book_title}, Line ${it.line_num}] ${it.line_text}${it.note ? ' (' + it.note + ')' : ''}`).join('\n');
+        navigator.clipboard?.writeText(txt);
+      };
+      document.getElementById('closeCardModalBtn').onclick = () => document.getElementById('cardModal').classList.remove('open');
+      document.getElementById('toggleCardThemeBtn').onclick = () => { cardState.light = !cardState.light; drawVerseCard(); };
+      document.getElementById('downloadCardBtn').onclick = () => {
+        const a = document.createElement('a');
+        a.href = document.getElementById('verseCanvas').toDataURL('image/png');
+        a.download = `tamizh-thedal-${cardState.occ?.book_id || 'verse'}-${cardState.occ?.line_num || 1}.png`;
+        a.click();
       };
 
       const res = await fetch('/api/meta');
