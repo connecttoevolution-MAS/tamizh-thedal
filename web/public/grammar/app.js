@@ -312,6 +312,7 @@ function renderStep() {
   R.innerHTML = S.beat >= 3
     ? leafHtml(s, false)
     : `<div style="font-size:12.5px;font-weight:600;color:var(--manjal);">ஓலை · the sutra leaf</div><div class="legend">${T('சுருட்டப்பட்டுள்ளது. மூன்றாம் மணியில் விரியும்.', 'Rolled. It opens at the third bead.')}</div>`;
+  if (S.beat >= 3) bindLeafActions(R);
 }
 
 function checkFor(item, lab) {
@@ -367,13 +368,60 @@ function openLab(k) {
 }
 
 /* ---------- Scholar Library ---------- */
+/* ---------- Speech Synthesis & Sutra Bookmarks ---------- */
+function getBookmarks() {
+  try { return new Set(JSON.parse(localStorage.getItem('noorpa_bookmarks') || '[]')); } catch { return new Set(); }
+}
+function toggleBookmark(id) {
+  const b = getBookmarks();
+  if (b.has(id)) b.delete(id); else b.add(id);
+  localStorage.setItem('noorpa_bookmarks', JSON.stringify([...b]));
+  return b.has(id);
+}
+function speakTamilSutra(text, btn) {
+  if (!('speechSynthesis' in window)) { tone('pluck'); return; }
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    if (btn) btn.textContent = T('🔊 ஒலி', '🔊 Listen');
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(text.replace(/\n+/g, ' '));
+  const voices = window.speechSynthesis.getVoices();
+  const taVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('ta'));
+  if (taVoice) u.voice = taVoice;
+  u.lang = 'ta-IN';
+  u.rate = 0.88;
+  if (btn) btn.textContent = T('⏹ நிறுத்து', '⏹ Stop');
+  u.onend = u.onerror = () => { if (btn) btn.textContent = T('🔊 ஒலி', '🔊 Listen'); };
+  window.speechSynthesis.speak(u);
+}
+function bindLeafActions(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-speak]').forEach(b => b.onclick = () => speakTamilSutra(b.dataset.speak, b));
+  root.querySelectorAll('[data-bm]').forEach(b => b.onclick = () => {
+    const saved = toggleBookmark(b.dataset.bm);
+    b.textContent = saved ? T('★ சேமித்தது', '★ Saved') : T('☆ சேமி', '☆ Save');
+    b.style.borderColor = saved ? 'var(--manjal)' : '';
+    b.style.color = saved ? 'var(--manjal)' : '';
+    if ($('scholarScreen').style.display === 'flex') renderScholar();
+  });
+}
+
 function cite(s) {
   return s.book === 'Nannool'
     ? `நன்னூல் · ${s.iyal} · ${s.sutra_num}`
     : `தொல்காப்பியம் · ${s.adhikaram === 'Ezhuthadhikaram' ? 'எழுத்ததிகாரம்' : s.adhikaram === 'Solladhikaram' ? 'சொல்லதிகாரம்' : 'பொருளதிகாரம்'} · ${s.iyal} · ${s.sutra_num}`;
 }
 function leafHtml(s, full) {
-  return `<div style="font-size:12.5px;font-weight:700;color:var(--nool-text);">${esc(cite(s))}</div>
+  const saved = getBookmarks().has(s.id);
+  const bmStyle = saved ? 'style="min-height:32px;padding:4px 10px;font-size:12px;border-color:var(--manjal);color:var(--manjal);"' : 'style="min-height:32px;padding:4px 10px;font-size:12px;"';
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div style="font-size:12.5px;font-weight:700;color:var(--nool-text);">${esc(cite(s))}</div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" data-speak="${esc(s.sutra_text)}">${T('🔊 ஒலி', '🔊 Listen')}</button>
+        <button type="button" class="tt-pill g" ${bmStyle} data-bm="${esc(s.id)}">${saved ? T('★ சேமித்தது', '★ Saved') : T('☆ சேமி', '☆ Save')}</button>
+      </div>
+    </div>
     <div class="serif" style="font-size:19px;margin:8px 0;">${esc(s.sutra_text)}</div>
     ${s.sutra_text_split ? `<div class="serif" style="font-size:14px;color:var(--muted);margin-bottom:6px;">${esc(s.sutra_text_split)}</div>` : ''}
     <p style="font-size:14.5px;color:var(--muted);">${esc(T(s.simple_tamil, s.simple_english))}</p>
@@ -389,8 +437,9 @@ function parallelOf(s) {
 }
 
 function renderScholar() {
+  const bms = getBookmarks();
   const n = b => S.sutras.filter(s => s.book === b).length;
-  $('schBooks').innerHTML = [['', 'அனைத்தும்', S.sutras.length], ['Tolkappiyam', 'தொல்காப்பியம்', n('Tolkappiyam')], ['Nannool', 'நன்னூல்', n('Nannool')]]
+  $('schBooks').innerHTML = [['', 'அனைத்தும்', S.sutras.length], ['Tolkappiyam', 'தொல்காப்பியம்', n('Tolkappiyam')], ['Nannool', 'நன்னூல்', n('Nannool')], ['__BOOKMARKS__', `★ சேமித்தவை (${bms.size})`, bms.size]]
     .map(([k, lbl]) => `<button class="chip ${S.sch.book === k ? 'on' : ''}" data-sb="${k}">${lbl}</button>`).join('');
   $('schBooks').querySelectorAll('[data-sb]').forEach(b => b.onclick = () => { S.sch.book = b.dataset.sb; S.sch.iyal = ''; renderScholar(); });
 
@@ -405,7 +454,8 @@ function renderScholar() {
 function renderScholarList() {
   const q = ($('schQuery').value || '').trim().toLowerCase();
   const list = S.sutras.filter(s => {
-    if (S.sch.book && s.book !== S.sch.book) return false;
+    if (S.sch.book === '__BOOKMARKS__') { if (!getBookmarks().has(s.id)) return false; }
+    else if (S.sch.book && s.book !== S.sch.book) return false;
     if (S.sch.iyal && s.book + '|' + s.iyal !== S.sch.iyal) return false;
     if (!q) return true;
     s._hay = s._hay || `${s.sutra_text} ${s.sutra_text_split || ''} ${s.simple_tamil} ${s.simple_english} ${s.concept_title_ta} ${s.concept_title_en} ${s.iyal} ${s.iyal_en} ${s.sutra_num}`.toLowerCase();
@@ -437,6 +487,7 @@ function renderScholarLeaf() {
   if ($('openPathBtn')) $('openPathBtn').onclick = () => openStep(onPath);
   $('schLeaf').querySelectorAll('[data-soll]').forEach(b => b.onclick = () => goSollagam(b.dataset.soll));
   $('schLeaf').querySelectorAll('[data-copy]').forEach(b => b.onclick = () => navigator.clipboard?.writeText(b.dataset.copy));
+  bindLeafActions($('schLeaf'));
 }
 
 /* ---------- Events & Boot ---------- */
