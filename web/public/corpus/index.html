@@ -157,6 +157,15 @@
     .t-chip .cnt { font-size: 11px; color: var(--ezhuthu); font-weight: 700; }
     .t-heat-hi { background: rgba(242, 181, 68, .22); border-color: rgba(242, 181, 68, .5); }
     .t-heat-md { background: rgba(25, 167, 160, .16); border-color: rgba(25, 167, 160, .4); }
+
+    .learner-syll { display: block; font-size: 12.5px; color: var(--manjal); opacity: .92; letter-spacing: .02em; margin-top: 2px; font-family: "Anek Latin", sans-serif; }
+    .l-tok { cursor: pointer; border-radius: 5px; padding: 0 2px; transition: background .12s; }
+    .l-tok:hover, .l-tok.active { background: rgba(242, 181, 68, .26); color: var(--manjal); }
+    .learner-gloss-bar {
+      display: none; padding: 10px 16px; border-bottom: 1px solid var(--glass-border);
+      background: rgba(25, 167, 160, .12); font-size: 12.5px; gap: 8px; flex-direction: column;
+    }
+    .learner-gloss-bar.open { display: flex; }
   </style>
 </head>
 <body>
@@ -286,10 +295,21 @@
               <button type="button" data-smode="modern" class="active">தமிழ்</button>
               <button type="button" data-smode="brahmi">Tamili</button>
               <button type="button" data-smode="dual">Dual</button>
+              <button type="button" data-smode="learner">Learner</button>
             </div>
             <input type="number" id="jumpLineInput" class="soll-num" placeholder="Line">
             <button class="tt-pill g" style="min-height:34px;padding:4px 10px;" id="rJumpBtn">Go</button>
           </div>
+        </div>
+        <div class="learner-gloss-bar" id="learnerGlossBar">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div><strong id="lgWord" style="color:var(--manjal);font-size:15px;">Tap any word below</strong> <span id="lgSyll" style="color:var(--ezhuthu);font-weight:600;margin-left:6px;"></span></div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="mini-act" id="lgSearchBtn" style="display:none;">Concordance →</button>
+              <button type="button" class="mini-act" id="lgNoorpaBtn" style="display:none;">Noorpa ↗</button>
+            </div>
+          </div>
+          <div id="lgMeaning" style="color:var(--muted);">Syllable-by-syllable Tanglish pronunciation is active. Tap any word to see its root split and meaning.</div>
         </div>
         <div class="reader-body" id="readerBody" title="Highlight any word and right-click for cross-book search"></div>
       </aside>
@@ -948,11 +968,103 @@
       box.querySelectorAll('.occ-card').forEach(c => c.onclick = () => openReader(+c.dataset.book, +c.dataset.line));
     }
 
+    const T_VOW = { 'அ':'a','ஆ':'aa','இ':'i','ஈ':'ee','உ':'u','ஊ':'oo','எ':'e','ஏ':'ae','ஐ':'ai','ஒ':'o','ஓ':'oa','ஔ':'au' };
+    const T_CON = {
+      'க':'ka','ங':'nga','ச':'cha','ஞ':'nja','ட':'ta','ண':'na','த':'tha','ந':'na','ன':'na',
+      'ப':'pa','ம':'ma','ய':'ya','ர':'ra','ற':'ra','ல':'la','ள':'la','ழ':'zha','வ':'va','ஸ':'sa','ஹ':'ha','ஜ':'ja','ஷ':'sha'
+    };
+    const T_SIGN = {
+      'ா':'aa','ி':'i','ீ':'ee','ு':'u','ூ':'oo','ெ':'e','ே':'ae','ை':'ai','ொ':'o','ோ':'oa','ௌ':'au','்':''
+    };
+
+    function wordToSyllableTanglish(word) {
+      const chars = Array.from(word);
+      const units = [];
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        if (T_VOW[ch]) {
+          units.push({ txt: T_VOW[ch], closed: false });
+        } else if (T_CON[ch]) {
+          const base = T_CON[ch].slice(0, -1);
+          const next = chars[i + 1];
+          if (next && next in T_SIGN) {
+            const sv = T_SIGN[next];
+            i++;
+            if (sv === '') {
+              if (units.length) units[units.length - 1].txt += base;
+              else units.push({ txt: base, closed: true });
+            } else {
+              units.push({ txt: base + sv, closed: false });
+            }
+          } else {
+            units.push({ txt: base + 'a', closed: false });
+          }
+        }
+      }
+      return units.map(u => u.txt).join('-');
+    }
+
+    function lineToSyllableTanglish(line) {
+      return line.split(/(\s+)/).map(tok => {
+        if (!tok.trim()) return tok;
+        const clean = tok.replace(/^[\s.,;:!?'"()\[\]—\-]+|[\s.,;:!?'"()\[\]—\-]+$/g, '');
+        if (!clean || !/[஀-௿]/.test(clean)) return tok;
+        return wordToSyllableTanglish(clean);
+      }).join('');
+    }
+
+    const learnerLexCache = new Map();
+    async function inspectLearnerWord(rawTok) {
+      const clean = rawTok.replace(/^[\s.,;:!?'"()\[\]—\-]+|[\s.,;:!?'"()\[\]—\-]+$/g, '');
+      if (!clean) return;
+      const bar = document.getElementById('learnerGlossBar');
+      bar.classList.add('open');
+      document.getElementById('lgWord').textContent = clean;
+      document.getElementById('lgSyll').textContent = `[ ${wordToSyllableTanglish(clean)} ]`;
+      const morph = analyzeTamilSandhi(clean);
+      const splitStr = morph.suffix
+        ? `${morph.root}${morph.glide ? ' + ' + morph.glide : ''} + ${morph.suffix} (${morph.label})`
+        : morph.label;
+      document.getElementById('lgMeaning').textContent = `Looking up meaning · ${splitStr}...`;
+
+      const sBtn = document.getElementById('lgSearchBtn');
+      const nBtn = document.getElementById('lgNoorpaBtn');
+      sBtn.style.display = 'inline-block';
+      nBtn.style.display = 'inline-block';
+      sBtn.onclick = () => {
+        document.getElementById('searchModeSelect').value = 'tamil';
+        document.getElementById('searchInput').value = clean;
+        setMode('most');
+        loadWords(clean);
+      };
+      nBtn.onclick = () => goNoorpa(morph.rule);
+
+      let meta = learnerLexCache.get(clean);
+      if (!meta) {
+        try {
+          const r = await fetch('/api/words?mode=most&search_mode=tamil&q=' + encodeURIComponent(clean) + '&limit=5');
+          const d = await r.json();
+          const exact = (d.words || []).find(w => w.word === clean) || (d.words || [])[0];
+          meta = exact || { total_count: 0, category: '', notes: '' };
+        } catch { meta = { total_count: 0, category: '', notes: '' }; }
+        learnerLexCache.set(clean, meta);
+      }
+      const gloss = [
+        meta.category ? `Tag: ${meta.category}` : '',
+        meta.notes ? `Meaning: ${meta.notes}` : '',
+        meta.total_count ? `Corpus freq: ${meta.total_count}` : '',
+        splitStr
+      ].filter(Boolean).join(' · ');
+      document.getElementById('lgMeaning').textContent = gloss;
+    }
+
     let readerScriptMode = 'modern';
     let lastReaderData = null;
     function renderReaderLines() {
       const data = lastReaderData;
       if (!data) return;
+      const glossBar = document.getElementById('learnerGlossBar');
+      if (glossBar) glossBar.classList.toggle('open', readerScriptMode === 'learner');
       const body = document.getElementById('readerBody');
       body.innerHTML = data.lines.map(l => {
         const txt = l.text || '';
@@ -962,9 +1074,25 @@
           inner = `<span class="brahmi-line" style="font-size:17px;">${esc(bTxt) || '&nbsp;'}</span>`;
         } else if (readerScriptMode === 'dual') {
           inner = `<div>${esc(txt) || '&nbsp;'}</div>${bTxt ? `<span class="brahmi-line">${esc(bTxt)}</span>` : ''}`;
+        } else if (readerScriptMode === 'learner') {
+          const toks = txt.split(/(\s+)/).map(tok => {
+            if (!tok.trim() || !/[஀-௿]/.test(tok)) return esc(tok);
+            return `<span class="l-tok" data-ltok="${esc(tok)}">${esc(tok)}</span>`;
+          }).join('');
+          const syll = txt ? lineToSyllableTanglish(txt) : '';
+          inner = `<div>${toks || '&nbsp;'}</div>${syll ? `<span class="learner-syll">${esc(syll)}</span>` : ''}`;
         }
         return `<div class="reader-line ${l.line_num === data.target_line ? 'target' : ''}" id="rline-${l.line_num}"><span class="reader-lno">${l.line_num}</span><div>${inner}</div></div>`;
       }).join('');
+      if (readerScriptMode === 'learner') {
+        body.querySelectorAll('.l-tok').forEach(el => {
+          el.onclick = () => {
+            body.querySelectorAll('.l-tok.active').forEach(x => x.classList.remove('active'));
+            el.classList.add('active');
+            inspectLearnerWord(el.dataset.ltok);
+          };
+        });
+      }
     }
 
     async function openReader(bookId, lineNum = 0, page = 1) {
