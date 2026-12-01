@@ -140,6 +140,23 @@
     .script-toggle button.active { background: var(--ezhuthu); color: #0B1221; }
     .brahmi-line { display: block; font-size: 14px; color: var(--ezhuthu); letter-spacing: .04em; margin-top: 2px; }
     .sandhi-rule-btn { background: none; border: none; padding: 0; color: var(--ezhuthu); font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+
+    /* Sangam Thinai & Flora-Fauna Co-Occurrence Matrix */
+    .thinai-panel { flex: 1; display: none; flex-direction: column; gap: 14px; min-width: 0; overflow-y: auto; }
+    .thinai-card { padding: 18px; border-radius: 22px; display: flex; flex-direction: column; gap: 12px; }
+    .thinai-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .thinai-table th { position: static; background: rgba(255,255,255,.04); padding: 9px 10px; font-size: 12px; color: var(--manjal); border-bottom: 1px solid var(--glass-border); }
+    .thinai-table td { padding: 9px 10px; border-bottom: 1px solid rgba(128,134,168,.16); cursor: default; }
+    .t-chip {
+      display: inline-flex; align-items: center; gap: 5px; margin: 2px 4px 2px 0;
+      padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--glass-border); background: var(--glass); color: var(--text); cursor: pointer;
+      transition: transform .15s, border-color .15s;
+    }
+    .t-chip:hover { border-color: var(--manjal); color: var(--manjal); transform: translateY(-1px); }
+    .t-chip .cnt { font-size: 11px; color: var(--ezhuthu); font-weight: 700; }
+    .t-heat-hi { background: rgba(242, 181, 68, .22); border-color: rgba(242, 181, 68, .5); }
+    .t-heat-md { background: rgba(25, 167, 160, .16); border-color: rgba(25, 167, 160, .4); }
   </style>
 </head>
 <body>
@@ -157,6 +174,7 @@
         <button class="tt-pill g soll-mode" id="modeLeast">Least Repeated</button>
         <button class="tt-pill g soll-mode" id="modeTagged">Tagged Only</button>
         <button class="tt-pill g soll-mode" id="modeProx">Proximity</button>
+        <button class="tt-pill g soll-mode" id="modeThinai">Thinai Matrix</button>
         <button class="tt-pill g" id="openNbBtn">Notebook (<span id="nbCount">0</span>)</button>
         <button class="tt-pill g" id="ttThemeBtn">பகல்</button>
       </div>
@@ -221,6 +239,32 @@
         </div>
         <div id="proxStatus" style="font-size:13px;color:var(--muted);"></div>
         <div id="proxResults" class="occ-list"></div>
+      </div>
+
+      <div class="thinai-panel" id="thinaiPanel">
+        <div class="g thinai-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h2 style="font-size:20px;color:var(--manjal);">ஐந்திணை &amp; கருப்பொருள் அட்டவணை · Sangam Thinai Flora–Fauna Matrix</h2>
+              <div style="font-size:13px;color:var(--muted);">Click any flora, fauna, or landscape lexeme to inspect its citations across the 66 classical texts, or run a landscape co-occurrence search.</div>
+            </div>
+            <span id="thinaiStatus" style="font-size:12px;font-weight:700;color:var(--ezhuthu);">Loading corpus counts...</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="thinai-table">
+              <thead>
+                <tr>
+                  <th style="width:170px;">திணை · Landscape</th>
+                  <th>மலர் &amp; மரம் · Flora</th>
+                  <th>விலங்கு &amp; பறவை · Fauna</th>
+                  <th>நிலம் &amp; நீர் · Topography</th>
+                  <th style="width:130px;">Co-Occurrence</th>
+                </tr>
+              </thead>
+              <tbody id="thinaiRows"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <aside class="g reader-sidebar" id="readerSidebar">
@@ -358,15 +402,106 @@
       timer = setTimeout(() => { state.offset = 0; if (state.mode !== 'prox') loadWords(); }, 250);
     }
 
+    const THINAI_DATA = [
+      {
+        name: 'குறிஞ்சி · Kurinji', sub: 'மலையும் மலை சார்ந்த இடமும் (Mountains)',
+        flora: ['காந்தள்', 'குறிஞ்சி', 'வேங்கை', 'சந்தனம்', 'அகில்'],
+        fauna: ['மயில்', 'யானை', 'புலி', 'கரடி', 'குரங்கு'],
+        topo: ['அருவி', 'சுனை', 'மலை', 'சாரல்', 'குகை']
+      },
+      {
+        name: 'முல்லை · Mullai', sub: 'காடும் காடு சார்ந்த இடமும் (Forest & Pasture)',
+        flora: ['முல்லை', 'கொன்றை', 'காயா', 'பிடவம்', 'தோன்றி'],
+        fauna: ['மான்', 'முயல்', 'பசு', 'ஆன்', 'கானக்கோழி'],
+        topo: ['கார்', 'மழை', 'கானம்', 'புறவு', 'முல்லை']
+      },
+      {
+        name: 'மருதம் · Marutham', sub: 'வயலும் வயல் சார்ந்த இடமும் (Farmland)',
+        flora: ['தாமரை', 'குவளை', 'காஞ்சி', 'மருதம்', 'கரும்பு'],
+        fauna: ['எருமை', 'நாரை', 'அன்னம்', 'வாளை', 'கயல்'],
+        topo: ['வயல்', 'கழனி', 'பொய்கை', 'ஆறு', 'ஊர்']
+      },
+      {
+        name: 'நெய்தல் · Neithal', sub: 'கடலும் கடல் சார்ந்த இடமும் (Seashore)',
+        flora: ['நெய்தல்', 'புன்னை', 'தாழை', 'ஞாழல்', 'முண்டகம்'],
+        fauna: ['சுறா', 'நண்டு', 'அன்றில்', 'கடற்காக்கை', 'மீன்'],
+        topo: ['கடல்', 'திரை', 'மணல்', 'துறை', 'கழி']
+      },
+      {
+        name: 'பாலை · Paalai', sub: 'சுரமும் சுரம் சார்ந்த இடமும் (Arid Wilderness)',
+        flora: ['பாலை', 'இருப்பை', 'ஓமை', 'உழிஞை', 'கள்ளி'],
+        fauna: ['செந்நாய்', 'கழுகு', 'பருந்து', 'புறா', 'உடும்பு'],
+        topo: ['சுரம்', 'கானல்', 'வெயில்', 'பரல்', 'அத்தம்']
+      }
+    ];
+
+    let thinaiLoaded = false;
+    async function renderThinaiMatrix() {
+      const tbody = document.getElementById('thinaiRows');
+      if (!tbody) return;
+      const allTerms = [...new Set(THINAI_DATA.flatMap(t => [...t.flora, ...t.fauna, ...t.topo]))];
+      const counts = {};
+      if (!thinaiLoaded) {
+        await Promise.all(allTerms.map(async term => {
+          try {
+            const r = await fetch('/api/words?mode=most&search_mode=tamil&q=' + encodeURIComponent(term) + '&limit=5');
+            const d = await r.json();
+            const exact = (d.words || []).find(w => w.word === term);
+            counts[term] = exact ? exact.total_count : 0;
+          } catch { counts[term] = 0; }
+        }));
+        thinaiLoaded = true;
+        window._thinaiCounts = counts;
+      }
+      const cMap = window._thinaiCounts || counts;
+      document.getElementById('thinaiStatus').textContent = `${allTerms.length} Karupporul lexemes mapped across 66 texts`;
+
+      const mkChips = arr => arr.map(w => {
+        const n = cMap[w] || 0;
+        const cls = n >= 80 ? 't-heat-hi' : (n >= 20 ? 't-heat-md' : '');
+        return `<button type="button" class="t-chip ${cls}" data-tword="${esc(w)}">${esc(w)} <span class="cnt">${n}</span></button>`;
+      }).join('');
+
+      tbody.innerHTML = THINAI_DATA.map((t, idx) => `
+        <tr>
+          <td><div style="font-weight:700;color:var(--manjal);">${esc(t.name)}</div><div style="font-size:11.5px;color:var(--muted);">${esc(t.sub)}</div></td>
+          <td>${mkChips(t.flora)}</td>
+          <td>${mkChips(t.fauna)}</td>
+          <td>${mkChips(t.topo)}</td>
+          <td><button type="button" class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:11.5px;" data-tprox="${idx}">Scan Pair ↗</button></td>
+        </tr>`).join('');
+
+      tbody.querySelectorAll('[data-tword]').forEach(btn => btn.onclick = () => {
+        const w = btn.dataset.tword;
+        document.getElementById('collectionSelect').value = '';
+        populateBooks('');
+        document.getElementById('bookSelect').value = '';
+        document.getElementById('searchModeSelect').value = 'tamil';
+        document.getElementById('searchInput').value = w;
+        setMode('most');
+        loadWords(w);
+      });
+
+      tbody.querySelectorAll('[data-tprox]').forEach(btn => btn.onclick = () => {
+        const t = THINAI_DATA[+btn.dataset.tprox];
+        document.getElementById('proxA').value = t.flora.slice(0, 3).join(', ');
+        document.getElementById('proxB').value = t.fauna.slice(0, 3).join(', ');
+        document.getElementById('proxWin').value = '12';
+        setMode('prox');
+        runProximity();
+      });
+    }
+
     function setMode(m) {
       state.mode = m; state.offset = 0;
-      ['modeMost', 'modeLeast', 'modeTagged', 'modeProx'].forEach(id => document.getElementById(id).classList.remove('active'));
-      const map = { most: 'modeMost', least: 'modeLeast', tagged: 'modeTagged', prox: 'modeProx' };
+      ['modeMost', 'modeLeast', 'modeTagged', 'modeProx', 'modeThinai'].forEach(id => document.getElementById(id).classList.remove('active'));
+      const map = { most: 'modeMost', least: 'modeLeast', tagged: 'modeTagged', prox: 'modeProx', thinai: 'modeThinai' };
       document.getElementById(map[m]).classList.add('active');
-      const isProx = m === 'prox';
-      document.getElementById('mainSplit').style.display = isProx ? 'none' : 'grid';
-      document.getElementById('proxPanel').style.display = isProx ? 'flex' : 'none';
-      if (!isProx) loadWords();
+      document.getElementById('mainSplit').style.display = (m === 'prox' || m === 'thinai') ? 'none' : 'grid';
+      document.getElementById('proxPanel').style.display = m === 'prox' ? 'flex' : 'none';
+      document.getElementById('thinaiPanel').style.display = m === 'thinai' ? 'flex' : 'none';
+      if (m === 'thinai') renderThinaiMatrix();
+      else if (m !== 'prox') loadWords();
     }
 
     function populateBooks(col) {
@@ -872,6 +1007,7 @@
       document.getElementById('modeLeast').onclick = () => setMode('least');
       document.getElementById('modeTagged').onclick = () => setMode('tagged');
       document.getElementById('modeProx').onclick = () => setMode('prox');
+      document.getElementById('modeThinai').onclick = () => setMode('thinai');
       document.getElementById('searchInput').oninput = onSearchInput;
       document.getElementById('searchModeSelect').onchange = onSearchInput;
       document.getElementById('collectionSelect').onchange = () => { populateBooks(document.getElementById('collectionSelect').value); state.offset = 0; loadWords(); };
