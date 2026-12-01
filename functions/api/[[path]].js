@@ -59,6 +59,7 @@ let cachedMeta = null;
 let cachedWords = null;
 let cachedTagMap = null;
 const cachedBooks = new Map();
+let allBundlesLoaded = false;
 
 function jsonRes(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -87,6 +88,22 @@ async function getWords(env, origin) {
     }
   }
   return { words: cachedWords, tagMap: cachedTagMap };
+}
+
+async function ensureAllBooks(env, origin) {
+  if (allBundlesLoaded) return;
+  const bundles = await Promise.all([
+    fetchAssetJson(env, origin, "/data/bundles/b0.json"),
+    fetchAssetJson(env, origin, "/data/bundles/b1.json"),
+    fetchAssetJson(env, origin, "/data/bundles/b2.json"),
+    fetchAssetJson(env, origin, "/data/bundles/b3.json")
+  ]);
+  for (const bObj of bundles) {
+    for (const [k, v] of Object.entries(bObj)) {
+      cachedBooks.set(Number(k), v);
+    }
+  }
+  allBundlesLoaded = true;
 }
 
 async function getBook(env, origin, bookId) {
@@ -147,6 +164,7 @@ export async function onRequest(context) {
 
       if (bookId || collection) {
         const meta = await getMeta(env, url.origin);
+        if (!bookId) await ensureAllBooks(env, url.origin);
         const targetBooks = meta.books.filter(b =>
           bookId ? b.id === Number(bookId) : b.collection === collection
         );
@@ -226,6 +244,7 @@ export async function onRequest(context) {
       const { tagMap } = await getWords(env, url.origin);
       const tagRow = tagMap.get(word) || { category: "", notes: "" };
 
+      if (!bookId) await ensureAllBooks(env, url.origin);
       const targetBooks = meta.books.filter(b => {
         if (bookId) return b.id === Number(bookId);
         if (collection) return b.collection === collection;
@@ -302,6 +321,7 @@ export async function onRequest(context) {
       }
 
       const meta = await getMeta(env, url.origin);
+      if (!bookId) await ensureAllBooks(env, url.origin);
       const targetBooks = meta.books.filter(b => {
         if (bookId) return b.id === Number(bookId);
         if (collection) return b.collection === collection;
