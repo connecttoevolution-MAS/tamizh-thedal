@@ -134,6 +134,12 @@
       border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 12px;
     }
     .card-box canvas { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--glass-border); }
+
+    .script-toggle { display: inline-flex; border: 1px solid var(--glass-border); border-radius: 999px; overflow: hidden; background: var(--glass); }
+    .script-toggle button { border: none; background: transparent; color: var(--muted); padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .script-toggle button.active { background: var(--ezhuthu); color: #0B1221; }
+    .brahmi-line { display: block; font-size: 14px; color: var(--ezhuthu); letter-spacing: .04em; margin-top: 2px; }
+    .sandhi-rule-btn { background: none; border: none; padding: 0; color: var(--ezhuthu); font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -231,7 +237,12 @@
             <span id="readerPageInfo">Page 1 / 1</span>
             <button class="tt-pill g" style="min-height:34px;padding:4px 10px;" id="rNextBtn">Next →</button>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <div class="script-toggle" id="readerScriptToggle" title="Switch Book Reader script">
+              <button type="button" data-smode="modern" class="active">தமிழ்</button>
+              <button type="button" data-smode="brahmi">Tamili</button>
+              <button type="button" data-smode="dual">Dual</button>
+            </div>
             <input type="number" id="jumpLineInput" class="soll-num" placeholder="Line">
             <button class="tt-pill g" style="min-height:34px;padding:4px 10px;" id="rJumpBtn">Go</button>
           </div>
@@ -601,7 +612,9 @@
         sBox.innerHTML = `<span class="s-pill s-root">${esc(morph.root)}</span>`
           + (morph.glide ? `<span>+</span><span class="s-pill s-glide">${esc(morph.glide)}</span>` : '')
           + (morph.suffix ? `<span>+</span><span class="s-pill s-suf">${esc(morph.suffix)}</span>` : '');
-        document.getElementById('sandhiDesc').textContent = `${morph.label} · ${morph.rule}`;
+        const sDesc = document.getElementById('sandhiDesc');
+        sDesc.innerHTML = `${esc(morph.label)} · <button type="button" class="sandhi-rule-btn" id="sandhiNoorpaBtn">${esc(morph.rule)} ↗</button>`;
+        document.getElementById('sandhiNoorpaBtn').onclick = () => goNoorpa(morph.rule);
       }
       const eras = computeEraBreakdown(occs);
       const eBox = document.getElementById('eraBox');
@@ -800,19 +813,39 @@
       box.querySelectorAll('.occ-card').forEach(c => c.onclick = () => openReader(+c.dataset.book, +c.dataset.line));
     }
 
+    let readerScriptMode = 'modern';
+    let lastReaderData = null;
+    function renderReaderLines() {
+      const data = lastReaderData;
+      if (!data) return;
+      const body = document.getElementById('readerBody');
+      body.innerHTML = data.lines.map(l => {
+        const txt = l.text || '';
+        const bTxt = txt ? toTamilBrahmi(txt) : '';
+        let inner = esc(txt) || '&nbsp;';
+        if (readerScriptMode === 'brahmi') {
+          inner = `<span class="brahmi-line" style="font-size:17px;">${esc(bTxt) || '&nbsp;'}</span>`;
+        } else if (readerScriptMode === 'dual') {
+          inner = `<div>${esc(txt) || '&nbsp;'}</div>${bTxt ? `<span class="brahmi-line">${esc(bTxt)}</span>` : ''}`;
+        }
+        return `<div class="reader-line ${l.line_num === data.target_line ? 'target' : ''}" id="rline-${l.line_num}"><span class="reader-lno">${l.line_num}</span><div>${inner}</div></div>`;
+      }).join('');
+    }
+
     async function openReader(bookId, lineNum = 0, page = 1) {
       readerState.bookId = bookId;
       const p = new URLSearchParams({ book_id: bookId, line: lineNum, page });
       const res = await fetch('/api/book?' + p.toString());
       const data = await res.json();
       if (data.error) { alert(data.error); return; }
+      lastReaderData = data;
       readerState.page = data.page; readerState.totalPages = data.total_pages;
       document.getElementById('readerSidebar').classList.add('open');
       document.getElementById('readerTitle').textContent = data.title;
       document.getElementById('readerCol').textContent = `${data.collection} (${data.total_lines.toLocaleString()} lines)`;
       document.getElementById('readerPageInfo').textContent = `Page ${data.page} / ${data.total_pages}`;
+      renderReaderLines();
       const body = document.getElementById('readerBody');
-      body.innerHTML = data.lines.map(l => `<div class="reader-line ${l.line_num === data.target_line ? 'target' : ''}" id="rline-${l.line_num}"><span class="reader-lno">${l.line_num}</span><span>${esc(l.text) || '&nbsp;'}</span></div>`).join('');
       if (data.target_line) {
         const el = document.getElementById('rline-' + data.target_line);
         if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -857,6 +890,13 @@
       document.getElementById('closeReaderBtn').onclick = () => document.getElementById('readerSidebar').classList.remove('open');
       document.getElementById('rPrevBtn').onclick = () => { if (readerState.page > 1) openReader(readerState.bookId, 0, readerState.page - 1); };
       document.getElementById('rNextBtn').onclick = () => { if (readerState.page < readerState.totalPages) openReader(readerState.bookId, 0, readerState.page + 1); };
+      document.querySelectorAll('#readerScriptToggle button').forEach(btn => {
+        btn.onclick = () => {
+          readerScriptMode = btn.dataset.smode;
+          document.querySelectorAll('#readerScriptToggle button').forEach(b => b.classList.toggle('active', b === btn));
+          renderReaderLines();
+        };
+      });
       document.getElementById('rJumpBtn').onclick = () => {
         const ln = parseInt(document.getElementById('jumpLineInput').value, 10);
         if (ln > 0 && readerState.bookId) openReader(readerState.bookId, ln, 1);
