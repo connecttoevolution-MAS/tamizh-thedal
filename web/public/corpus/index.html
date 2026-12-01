@@ -467,8 +467,7 @@
       } else {
         const rows = [['word', 'category', 'collection', 'book_title', 'line_num', 'line_text']];
         exportRows.forEach(o => rows.push([c.word, c.category, o.collection, o.book_title, o.line_num, o.line_text]));
-        const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('
-');
+        const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n');
         blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
         ext = 'csv';
       }
