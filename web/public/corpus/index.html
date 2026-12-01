@@ -178,6 +178,7 @@
     <button class="ctx-item" id="ctxThisBookBtn">Search in this book only</button>
     <button class="ctx-item" id="ctxProxABtn">Add to Proximity Group A</button>
     <button class="ctx-item" id="ctxProxBBtn">Add to Proximity Group B</button>
+    <button class="ctx-item" id="ctxNoorpaBtn">Look up in Noorpa Grammar ↗</button>
     <button class="ctx-item" id="ctxCopyBtn">Copy word</button>
   </div>
 
@@ -315,6 +316,7 @@
       });
       const res = await fetch('/api/concordance?' + p.toString());
       const data = await res.json();
+      state.currentConcordance = { word, category: data.category || '', notes: data.notes || '', occurrences: data.occurrences || [] };
       const pane = document.getElementById('detailPane');
       const cards = (data.occurrences || []).map(o => {
         const hl = esc(o.line_text).split(esc(word)).join(`<mark>${esc(word)}</mark>`);
@@ -329,10 +331,44 @@
             <h2 style="font-size:26px;color:var(--manjal);">${esc(word)}</h2>
             <div style="font-size:13px;color:var(--muted);">${esc(data.category || '')}${data.notes ? ' · ' + esc(data.notes) : ''}</div>
           </div>
-          <span style="font-size:13px;color:var(--muted);">${(data.occurrences || []).length} references</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span style="font-size:13px;color:var(--muted);margin-right:4px;">${(data.occurrences || []).length} references</span>
+            <button class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" id="exportCsvBtn">Export CSV</button>
+            <button class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" id="exportJsonBtn">JSON</button>
+            <button class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" id="openNoorpaBtn">நூற்பா ↗</button>
+          </div>
         </div>
         <div class="occ-list">${cards || '<div style="color:var(--muted);font-size:13px;">No occurrences found in this filter.</div>'}</div>`;
       pane.querySelectorAll('.occ-card').forEach(c => c.onclick = () => openReader(+c.dataset.book, +c.dataset.line));
+      if (document.getElementById('exportCsvBtn')) document.getElementById('exportCsvBtn').onclick = () => exportConcordance('csv');
+      if (document.getElementById('exportJsonBtn')) document.getElementById('exportJsonBtn').onclick = () => exportConcordance('json');
+      if (document.getElementById('openNoorpaBtn')) document.getElementById('openNoorpaBtn').onclick = () => goNoorpa(word);
+    }
+
+    function goNoorpa(w) {
+      localStorage.setItem('noorpa_q', w);
+      window.open('/grammar/', '_blank');
+    }
+
+    function exportConcordance(fmt) {
+      const c = state.currentConcordance;
+      if (!c || !c.occurrences.length) return;
+      let blob, ext;
+      if (fmt === 'json') {
+        blob = new Blob([JSON.stringify(c, null, 2)], { type: 'application/json;charset=utf-8' });
+        ext = 'json';
+      } else {
+        const rows = [['word', 'category', 'collection', 'book_title', 'line_num', 'line_text']];
+        c.occurrences.forEach(o => rows.push([c.word, c.category, o.collection, o.book_title, o.line_num, o.line_text]));
+        const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n');
+        blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        ext = 'csv';
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sollagam_${c.word}.${ext}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
 
     async function runProximity() {
@@ -431,7 +467,18 @@
       document.getElementById('readerBody').addEventListener('contextmenu', handleContextMenu);
       document.getElementById('detailPane').addEventListener('contextmenu', handleContextMenu);
       document.addEventListener('click', closeCtx);
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCtx(); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeCtx();
+        const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+        if (e.key === '/' && !typing) { e.preventDefault(); document.getElementById('searchInput').focus(); }
+        else if ((e.key === 'j' || e.key === 'k') && !typing && state.currentWords.length) {
+          const idx = state.currentWords.findIndex(w => w.word === state.selectedWord);
+          const nextIdx = Math.max(0, Math.min(state.currentWords.length - 1, idx + (e.key === 'j' ? 1 : -1)));
+          const rows = document.querySelectorAll('#wordRows tr');
+          selectWord(state.currentWords[nextIdx].word, rows[nextIdx]);
+          rows[nextIdx]?.scrollIntoView({ block: 'nearest' });
+        }
+      });
 
       document.getElementById('ctxCrossBtn').onclick = () => {
         closeCtx();
@@ -468,6 +515,10 @@
         el.value = el.value.trim() ? `${el.value.trim()}, ${ctxWord}` : ctxWord;
         setMode('prox');
         if (document.getElementById('proxA').value.trim()) runProximity();
+      };
+      document.getElementById('ctxNoorpaBtn').onclick = () => {
+        closeCtx();
+        goNoorpa(ctxWord);
       };
       document.getElementById('ctxCopyBtn').onclick = () => {
         closeCtx();

@@ -475,7 +475,13 @@ Promise.all([fetch('/grammar/grammar.json').then(r => r.json()), fetch('/grammar
   buildPath();
   renderHomeStats();
   setPly(S.ply);
-  if (localStorage.getItem('noorpa_started') === '1') enterPath(); else show('launchScreen');
+  const nq = localStorage.getItem('noorpa_q');
+  if (nq) {
+    localStorage.removeItem('noorpa_q');
+    show('scholarScreen');
+    $('schQuery').value = nq;
+    renderScholar();
+  } else if (localStorage.getItem('noorpa_started') === '1') enterPath(); else show('launchScreen');
 }).catch(err => {
   document.querySelector('.tt-shell').insertAdjacentHTML('beforeend', `<div class="g" style="padding:20px;">Could not load grammar data: ${esc(err.message)}</div>`);
 });
