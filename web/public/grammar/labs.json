@@ -13,7 +13,8 @@
     26,
     36,
     40
-   ]
+   ],
+   "lab": "payiram"
   },
   {
    "land": "Payiram",
@@ -23,7 +24,8 @@
     50,
     54,
     55
-   ]
+   ],
+   "lab": "payiram"
   },
   {
    "land": "Ezhuthadhikaram",
@@ -780,12 +782,122 @@
  "ply1Note": "Hand-picked route for ply 1. A stop with an empty list falls back to its first sutra that has a joinable example.",
  "loomLines": [
   {
-   "label": "குறள் 1",
+   "label": "குறள் 1 (வெண்பா)",
    "text": "அகர முதல எழுத்தெல்லாம் ஆதி\nபகவன் முதற்றே உலகு"
   },
   {
-   "label": "குறள் 391",
+   "label": "குறள் 391 (வெண்பா)",
    "text": "கற்க கசடறக் கற்பவை கற்றபின்\nநிற்க அதற்குத் தக"
+  },
+  {
+   "label": "புறநானூறு 192 (ஆசிரியப்பா)",
+   "text": "யாதும் ஊரே யாவரும் கேளிர்\nதீதும் நன்றும் பிறர்தர வாரா"
+  },
+  {
+   "label": "குறுந்தொகை 40 (ஆசிரியப்பா)",
+   "text": "யாயும் ஞாயும் யாரா கியரோ\nஎந்தையும் நுந்தையும் எம்முறைக் கேளிர்"
+  },
+  {
+   "label": "தொல்காப்பியம் · 1 (நூற்பா)",
+   "text": "எழுத்து எனப்படுப\nஅகரம் முதல் னகர இறுவாய் முப்பஃது என்ப"
+  },
+  {
+   "label": "நன்னூல் · 55 (நூற்பா)",
+   "text": "ஆயிர முகத்தான் அகன்றது ஆயினும்\nபாயிரம் இல்லது பனுவல் அன்றே"
   }
- ]
+ ],
+ "payiramData": {
+  "sections": [
+   {
+    "id": "general",
+    "ta": "பொதுப் பாயிரம் · 5 உறுப்பு",
+    "en": "General Preface · 5 Elements",
+    "sutra": "நன்னூல் · 1–46",
+    "summary_ta": "நூலின் இயல்பு, ஆசிரியர் இயல்பு, கற்பிக்கும் முறை, மாணாக்கர் இயல்பு, கற்கும் முறை ஆகிய ஐந்தையும் பொதுப் பாயிரம் கூறும்.",
+    "summary_en": "General Preface defines five pillars: nature of the treatise, qualifications of the teacher, method of teaching, qualities of the student, and method of learning.",
+    "items": [
+     {
+      "ta": "1. நூலின் இயல்பு (நாற்பொருள்)",
+      "en": "Nature of Treatise: அறம் (Virtue), பொருள் (Wealth), இன்பம் (Love), வீடு (Liberation)."
+     },
+     {
+      "ta": "2. ஆசிரியர் இயல்பு",
+      "en": "Teacher: Deep mastery, clear exposition, patience like earth, mountain, balance, and flower."
+     },
+     {
+      "ta": "3. கற்பிக்கும் முறை",
+      "en": "Pedagogy: Assess student readiness, time, and place before expounding."
+     },
+     {
+      "ta": "4. மாணாக்கர் இயல்பு (தலை · இடை · கடை)",
+      "en": "Student Tiers: Swan/cow (extracts essence), earth/parrot (repeats), leaky pot/buffalo (distorts)."
+     },
+     {
+      "ta": "5. கற்கும் முறை",
+      "en": "Study Method: Listen repeatedly, reflect deeply, and discuss with peers to dispel doubt."
+     }
+    ]
+   },
+   {
+    "id": "special",
+    "ta": "சிறப்புப் பாயிரம் · 11 உறுப்பு",
+    "en": "Special Preface · 11 Elements",
+    "sutra": "நன்னூல் · 47–55",
+    "summary_ta": "ஆக்கியோன் பெயரே வழியே எல்லை நூற்பெயர் யாப்பே நுதலிய பொருளே கேட்போர் பயனோடு ஆய்ந்தெண் பொருளும் வாய்ப்பக் காட்டல் பாயிரத்து இயல்பே (நன். 47).",
+    "summary_en": "Nannool Sutra 47 enumerates the core metadata every classical Tamil treatise must declare in its colophon/preface.",
+    "items": [
+     {
+      "ta": "1. ஆக்கியோன் பெயர்",
+      "en": "Author's name (e.g., தொல்காப்பியனார், பவணந்தி முனிவர்)"
+     },
+     {
+      "ta": "2. வழி (முதல் · வழி · சார்பு)",
+      "en": "Lineage: Primary treatise (முதல்நூல்), derivative (வழிநூல்), or synthesis (சார்புநூல்)"
+     },
+     {
+      "ta": "3. எல்லை",
+      "en": "Geographical & linguistic boundary (வடவேங்கடம் தென்குமரி ஆயிடைத் தமிழ்கூறு நல்லுலகம்)"
+     },
+     {
+      "ta": "4. நூற்பெயர் & யாப்பு",
+      "en": "Title of the work and its metrical form (நூற்பா / சூத்திர யாப்பு)"
+     },
+     {
+      "ta": "5. நுதலிய பொருள், கேட்போர் & பயன்",
+      "en": "Subject matter, intended audience, and ultimate benefit to the learner"
+     },
+     {
+      "ta": "6. காலம், களன் & காரணம்",
+      "en": "Era of composition, scholarly assembly where presented, and motivation"
+     }
+    ]
+   },
+   {
+    "id": "merits",
+    "ta": "பத்தழகு & பத்துக் குற்றம்",
+    "en": "10 Literary Merits & 10 Faults",
+    "sutra": "நன்னூல் · 12–13",
+    "summary_ta": "சுருங்கச் சொல்லல், விளங்க வைத்தல் முதலிய பத்தழகும்; கூறியது கூறல், மாறுகொளக் கூறல் முதலிய பத்துக் குற்றமும் நூலுக்கு இலக்கணமாகும்.",
+    "summary_en": "Classical Tamil treatises are judged by 10 stylistic merits (conciseness, lucidity, pleasant diction) and 10 structural faults (redundancy, contradiction, obscurity).",
+    "items": [
+     {
+      "ta": "அழகு: சுருங்கச் சொல்லல் & விளங்க வைத்தல்",
+      "en": "Merits: Concise expression without losing clarity; illuminating deep meaning."
+     },
+     {
+      "ta": "அழகு: நவின்றோர்க்கு இனிமை & நன்மொழி புணர்த்தல்",
+      "en": "Merits: Aesthetic delight for readers and harmonious classical diction."
+     },
+     {
+      "ta": "குற்றம்: கூறியது கூறல் & மாறுகொளக் கூறல்",
+      "en": "Faults: Needless repetition and self-contradiction across sutras."
+     },
+     {
+      "ta": "குற்றம்: குன்றக் கூறல் & மிகைபடக் கூறல்",
+      "en": "Faults: Omitting essential rules or padding with irrelevant digressions."
+     }
+    ]
+   }
+  ]
+ }
 }

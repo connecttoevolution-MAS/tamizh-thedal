@@ -323,5 +323,29 @@ const Engines = (() => {
     draw();
   }
 
-  return { collide, pulse, uyirmei, mouth, orbit, tinai, loom, leaf, esc };
+  /* ---------- Payiram: பாயிரம் (Preface & Treatise Architecture) ---------- */
+  function payiram(el, data, ctx) {
+    const secs = (ctx.labs && ctx.labs.payiramData && ctx.labs.payiramData.sections) || [];
+    let si = 0;
+    function draw() {
+      const s = secs[si];
+      if (!s) { el.innerHTML = ''; return; }
+      el.innerHTML = `
+        <div class="chip-row">${secs.map((x, i) => `<button class="chip ${i === si ? 'on' : ''}" data-sec="${i}">${esc(L(ctx, x.ta, x.en))}</button>`).join('')}</div>
+        <div class="g" style="padding:16px 18px;border-radius:18px;margin:10px 0;">
+          <div style="font-size:12px;font-weight:700;color:var(--manjal);margin-bottom:6px;">${esc(s.sutra)}</div>
+          <p class="serif" style="font-size:16px;margin:0 0 6px;">${esc(L(ctx, s.summary_ta, s.summary_en))}</p>
+        </div>
+        <div style="display:grid;gap:8px;">
+          ${s.items.map(it => `<div class="g" style="padding:12px 16px;border-radius:14px;">
+            <div style="font-weight:600;font-size:15px;">${esc(it.ta)}</div>
+            <div class="legend" style="margin-top:3px;">${esc(it.en)}</div>
+          </div>`).join('')}
+        </div>`;
+      el.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { si = +b.dataset.sec; ctx.tone('tick'); draw(); });
+    }
+    draw();
+  }
+
+  return { collide, pulse, uyirmei, mouth, orbit, tinai, loom, leaf, payiram, esc };
 })();

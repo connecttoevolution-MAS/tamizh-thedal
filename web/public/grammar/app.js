@@ -27,6 +27,7 @@ const LAB_CARDS = [
   ['orbit', 'வேற்றுமை', 'Case Orbit', '#8FD16A', '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5"/>'],
   ['tinai', 'ஐந்திணை', 'Tinai Stage', '#9A8CFF', '<path d="M3 19l6-10 4 6 3-4 5 8z"/><circle cx="17" cy="6" r="2"/>'],
   ['loom', 'யாப்பு', 'Prosody Loom', '#FF9F5A', '<circle cx="5" cy="12" r="2"/><rect x="9" y="10" width="7" height="4" rx="2"/><circle cx="20" cy="12" r="2"/><path d="M7 12h2M16 12h2"/>'],
+  ['payiram', 'பாயிரம்', 'Preface & Treatise', '#F2B544', '<path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>'],
   ['uyirmei', 'உயிர்மெய்', 'Life enters body', '#19A7A0', '<rect x="4" y="6" width="8" height="12" rx="2"/><circle cx="17" cy="12" r="4"/>']
 ];
 
@@ -210,7 +211,7 @@ function renderPath() {
       <button style="background:none;border:none;color:var(--manjal);font-size:13px;font-weight:600;" id="allLabsBtn">அனைத்தும் →</button>
     </div>
     <div class="labs-grid">
-      ${LAB_CARDS.slice(0, 6).map(([k, ta, en, col, svg]) => `
+      ${LAB_CARDS.slice(0, 8).map(([k, ta, en, col, svg]) => `
         <button class="g lab-tile" data-lab="${k}">
           <span class="lab-icon" style="background:${col}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0B1026" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></span>
           <span><span style="display:block;font-size:17px;font-weight:600;">${ta}</span><span style="display:block;font-size:12.5px;color:var(--muted);">${en}</span></span>
