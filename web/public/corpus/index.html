@@ -66,6 +66,28 @@
       font-size: 13.5px; font-weight: 600; color: var(--text); cursor: pointer;
     }
     .ctx-item:hover { background: var(--glass); color: var(--manjal); }
+
+    /* Multi-select concordance book filter dropdown */
+    .book-dd { position: relative; display: inline-block; }
+    .book-dd-btn {
+      border: 1px solid var(--manjal); background: rgba(242, 181, 68, .14); color: var(--manjal);
+      border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; min-height: 32px; cursor: pointer;
+    }
+    .book-dd-btn.filtered { background: var(--manjal); color: #1B1E3C; }
+    .book-dd-panel {
+      position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; width: 310px; max-height: 320px;
+      display: none; flex-direction: column; border-radius: 18px; padding: 10px;
+      background: var(--surface-flat); border: 1px solid var(--glass-border); box-shadow: 0 18px 44px rgba(0,0,0,.48);
+    }
+    .book-dd-panel.open { display: flex; }
+    .book-dd-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--glass-border); font-size: 12px; gap: 6px; }
+    .book-dd-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+    .book-dd-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 8px; border-radius: 10px; font-size: 12.5px; cursor: pointer;
+    }
+    .book-dd-item:hover { background: var(--glass); }
+    .book-dd-item input { accent-color: var(--manjal); width: 15px; height: 15px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -192,7 +214,7 @@
   <script src="/assets/shell.js"></script>
   <script>
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const state = { mode: 'most', offset: 0, limit: 100, selectedWord: '', books: [], currentWords: [] };
+    const state = { mode: 'most', offset: 0, limit: 100, selectedWord: '', books: [], currentWords: [], selectedConcBooks: new Set() };
     let timer = null;
     let readerState = { bookId: 0, page: 1, totalPages: 1 };
     let ctxWord = '';
@@ -305,26 +327,74 @@
       if (autoSelectExact) selectWord(autoSelectExact);
     }
 
-    async function selectWord(word, rowEl) {
-      state.selectedWord = word;
-      document.querySelectorAll('#wordRows tr').forEach(r => r.classList.remove('selected'));
-      if (rowEl) rowEl.classList.add('selected');
-      const p = new URLSearchParams({
-        word,
-        collection: document.getElementById('collectionSelect').value,
-        book_id: document.getElementById('bookSelect').value
-      });
-      const res = await fetch('/api/concordance?' + p.toString());
-      const data = await res.json();
-      state.currentConcordance = { word, category: data.category || '', notes: data.notes || '', occurrences: data.occurrences || [] };
-      const pane = document.getElementById('detailPane');
-      const cards = (data.occurrences || []).map(o => {
-        const hl = esc(o.line_text).split(esc(word)).join(`<mark>${esc(word)}</mark>`);
+    function renderConcordanceList() {
+      const c = state.currentConcordance;
+      if (!c) return;
+      const sel = state.selectedConcBooks;
+      const filtered = sel.size ? c.occurrences.filter(o => sel.has(o.book_id)) : c.occurrences;
+      const cards = filtered.map(o => {
+        const hl = esc(o.line_text).split(esc(c.word)).join(`<mark>${esc(c.word)}</mark>`);
         return `<div class="g occ-card" data-book="${o.book_id}" data-line="${o.line_num}">
           <div class="occ-meta"><span>${esc(o.collection)} / ${esc(o.book_title)} — Line ${o.line_num}</span><span>Open Book →</span></div>
           <div class="serif" style="font-size:16px;">${hl}</div>
         </div>`;
       }).join('');
+      const listEl = document.getElementById('concOccList');
+      if (listEl) {
+        listEl.innerHTML = cards || '<div style="color:var(--muted);font-size:13px;">No occurrences found in the selected books.</div>';
+        listEl.querySelectorAll('.occ-card').forEach(card => card.onclick = () => openReader(+card.dataset.book, +card.dataset.line));
+      }
+      const refEl = document.getElementById('concRefCount');
+      if (refEl) {
+        refEl.textContent = sel.size
+          ? `${filtered.length} of ${c.occurrences.length} refs (${sel.size} book${sel.size > 1 ? 's' : ''})`
+          : `${c.occurrences.length} references`;
+      }
+      const ddBtn = document.getElementById('bookDdBtn');
+      if (ddBtn) {
+        ddBtn.classList.toggle('filtered', sel.size > 0);
+        ddBtn.textContent = sel.size
+          ? `Books: ${sel.size} selected ▾`
+          : `Filter Books (${c.bookSummary.length}) ▾`;
+      }
+    }
+
+    async function selectWord(word, rowEl) {
+      state.selectedWord = word;
+      state.selectedConcBooks = new Set();
+      document.querySelectorAll('#wordRows tr').forEach(r => r.classList.remove('selected'));
+      if (rowEl) rowEl.classList.add('selected');
+      const p = new URLSearchParams({
+        word,
+        collection: document.getElementById('collectionSelect').value,
+        book_id: document.getElementById('bookSelect').value,
+        limit: '2000'
+      });
+      const res = await fetch('/api/concordance?' + p.toString());
+      const data = await res.json();
+      const occs = data.occurrences || [];
+
+      // Group unique books appearing for this word with their counts
+      const bookMap = new Map();
+      for (const o of occs) {
+        if (!bookMap.has(o.book_id)) {
+          bookMap.set(o.book_id, { book_id: o.book_id, collection: o.collection, book_title: o.book_title, count: 0 });
+        }
+        bookMap.get(o.book_id).count += 1;
+      }
+      const bookSummary = [...bookMap.values()];
+
+      state.currentConcordance = { word, category: data.category || '', notes: data.notes || '', occurrences: occs, bookSummary };
+      const pane = document.getElementById('detailPane');
+      const ddItems = bookSummary.map(b => `
+        <label class="book-dd-item">
+          <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <input type="checkbox" value="${b.book_id}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(b.collection)} / ${esc(b.book_title)}">${esc(b.book_title)}</span>
+          </span>
+          <span style="color:var(--manjal);font-weight:700;font-size:11.5px;flex-shrink:0;">${b.count}</span>
+        </label>`).join('');
+
       pane.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--glass-border);padding-bottom:10px;gap:12px;flex-wrap:wrap;">
           <div>
@@ -332,14 +402,48 @@
             <div style="font-size:13px;color:var(--muted);">${esc(data.category || '')}${data.notes ? ' · ' + esc(data.notes) : ''}</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <span style="font-size:13px;color:var(--muted);margin-right:4px;">${(data.occurrences || []).length} references</span>
+            <span id="concRefCount" style="font-size:13px;color:var(--muted);margin-right:4px;">${occs.length} references</span>
+            ${bookSummary.length > 1 ? `
+              <div class="book-dd" id="bookDdWrap">
+                <button type="button" class="book-dd-btn" id="bookDdBtn">Filter Books (${bookSummary.length}) ▾</button>
+                <div class="book-dd-panel" id="bookDdPanel">
+                  <div class="book-dd-head">
+                    <span style="font-weight:700;color:var(--manjal);">Select 1 or more books</span>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="tt-pill g" style="min-height:26px;padding:2px 8px;font-size:11px;" id="bookDdClearBtn">All (${bookSummary.length})</button>
+                    </div>
+                  </div>
+                  <div class="book-dd-list" id="bookDdList">${ddItems}</div>
+                </div>
+              </div>` : ''}
             <button class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" id="exportCsvBtn">Export CSV</button>
             <button class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" id="exportJsonBtn">JSON</button>
             <button class="tt-pill g" style="min-height:32px;padding:4px 10px;font-size:12px;" id="openNoorpaBtn">நூற்பா ↗</button>
           </div>
         </div>
-        <div class="occ-list">${cards || '<div style="color:var(--muted);font-size:13px;">No occurrences found in this filter.</div>'}</div>`;
-      pane.querySelectorAll('.occ-card').forEach(c => c.onclick = () => openReader(+c.dataset.book, +c.dataset.line));
+        <div class="occ-list" id="concOccList"></div>`;
+
+      renderConcordanceList();
+
+      const ddBtn = document.getElementById('bookDdBtn');
+      const ddPanel = document.getElementById('bookDdPanel');
+      if (ddBtn && ddPanel) {
+        ddBtn.onclick = e => { e.stopPropagation(); ddPanel.classList.toggle('open'); };
+        ddPanel.onclick = e => e.stopPropagation();
+        ddPanel.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.onchange = () => {
+            const bid = Number(cb.value);
+            if (cb.checked) state.selectedConcBooks.add(bid);
+            else state.selectedConcBooks.delete(bid);
+            renderConcordanceList();
+          };
+        });
+        document.getElementById('bookDdClearBtn').onclick = () => {
+          state.selectedConcBooks.clear();
+          ddPanel.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+          renderConcordanceList();
+        };
+      }
       if (document.getElementById('exportCsvBtn')) document.getElementById('exportCsvBtn').onclick = () => exportConcordance('csv');
       if (document.getElementById('exportJsonBtn')) document.getElementById('exportJsonBtn').onclick = () => exportConcordance('json');
       if (document.getElementById('openNoorpaBtn')) document.getElementById('openNoorpaBtn').onclick = () => goNoorpa(word);
@@ -353,20 +457,24 @@
     function exportConcordance(fmt) {
       const c = state.currentConcordance;
       if (!c || !c.occurrences.length) return;
+      const sel = state.selectedConcBooks;
+      const exportRows = sel.size ? c.occurrences.filter(o => sel.has(o.book_id)) : c.occurrences;
+      if (!exportRows.length) return;
       let blob, ext;
       if (fmt === 'json') {
-        blob = new Blob([JSON.stringify(c, null, 2)], { type: 'application/json;charset=utf-8' });
+        blob = new Blob([JSON.stringify({ word: c.word, category: c.category, notes: c.notes, occurrences: exportRows }, null, 2)], { type: 'application/json;charset=utf-8' });
         ext = 'json';
       } else {
         const rows = [['word', 'category', 'collection', 'book_title', 'line_num', 'line_text']];
-        c.occurrences.forEach(o => rows.push([c.word, c.category, o.collection, o.book_title, o.line_num, o.line_text]));
-        const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n');
+        exportRows.forEach(o => rows.push([c.word, c.category, o.collection, o.book_title, o.line_num, o.line_text]));
+        const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('
+');
         blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
         ext = 'csv';
       }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `sollagam_${c.word}.${ext}`;
+      a.download = `sollagam_${c.word}${sel.size ? '_' + sel.size + 'books' : ''}.${ext}`;
       a.click();
       URL.revokeObjectURL(a.href);
     }
@@ -422,7 +530,7 @@
     }
 
     /* ---------- Right-Click Context Menu ---------- */
-    function closeCtx() { document.getElementById('ctxMenu').classList.remove('open'); }
+    function closeCtx() { document.getElementById('ctxMenu').classList.remove('open'); const p = document.getElementById('bookDdPanel'); if (p) p.classList.remove('open'); }
     function handleContextMenu(e) {
       const raw = (window.getSelection()?.toString() || '').trim().replace(/^[\s.,;:!?'"()\[\]—\-]+|[\s.,;:!?'"()\[\]—\-]+$/g, '');
       if (!raw || raw.length > 60) return;

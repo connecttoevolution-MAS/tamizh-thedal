@@ -220,7 +220,7 @@ export async function onRequest(context) {
       const word = (qs.get("word") || "").normalize("NFC");
       const collection = qs.get("collection") || "";
       const bookId = qs.get("book_id") || "";
-      const limit = Math.min(Number(qs.get("limit") || 300), 1000);
+      const limit = Math.min(Number(qs.get("limit") || 2000), 5000);
 
       const meta = await getMeta(env, url.origin);
       const { tagMap } = await getWords(env, url.origin);
