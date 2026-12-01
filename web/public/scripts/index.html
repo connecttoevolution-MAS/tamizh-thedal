@@ -110,7 +110,7 @@
   <script src="/assets/shell.js"></script>
   <script>
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    let DATA = null, TAB = 'sites', SITE_ID = 'mangulam', SCRIPT_FILTER = 'all', CONS_IDX = 0, EVO_KIND = 'cons', EVO_IDX = 0, MORPH_PCT = 50;
+    let DATA = null, TAB = 'sites', SITE_ID = 'mangulam', SCRIPT_FILTER = 'all', CONS_IDX = 0, EVO_KIND = 'cons', EVO_IDX = 0, EVO_VOWEL_IDX = 0, MORPH_PCT = 50;
     let QUIZ_IDX = 0, QUIZ_SCORE = 0, QUIZ_PICK = null;
     let LANG = localStorage.getItem('noorpa_lang') || 'ta';
 
@@ -208,33 +208,59 @@
         const pool = EVO_KIND === 'vowel' ? DATA.vowels : DATA.consonants;
         if (EVO_IDX >= pool.length) EVO_IDX = 0;
         const item = pool[EVO_IDX];
-        const evo = getGlyphEvolution(item.ta, item.br, EVO_KIND);
+        const vowels = DATA.vowels || [];
+        const activeVowel = (EVO_KIND === 'cons' && vowels[EVO_VOWEL_IDX]) ? vowels[EVO_VOWEL_IDX] : { ta: 'அ', br: '', sign: '', iso: 'a' };
+        const TA_SIGNS = ['', 'ா', 'ி', 'ீ', 'ு', 'ூ', 'ெ', 'ே', 'ை', 'ொ', 'ோ', 'ௌ'];
+        const taSign = EVO_KIND === 'cons' ? (TA_SIGNS[EVO_VOWEL_IDX] || '') : '';
+        const brSign = EVO_KIND === 'cons' ? (activeVowel.sign || '') : '';
+        const dispTa = item.ta + taSign;
+        const dispBr = item.br + brSign;
+        const dispIso = EVO_KIND === 'cons' ? (item.iso + activeVowel.iso) : item.iso;
+
+        const evo = getGlyphEvolution(item.ta, item.br, EVO_KIND, EVO_VOWEL_IDX, activeVowel);
         const wordDemos = [
-          { ta: 'தமிழ்', br: toBrahmi('தமிழ்'), gr: '𑌤𑌮𑌿𑌴𑍍', note_ta: 'சங்க இலக்கியம் முதல் இன்று வரை', note_en: 'Attested from Sangam caves to today' },
-          { ta: 'காவிரி', br: toBrahmi('காவிரி'), gr: '𑌕𑌾𑌵𑌿𑌰𑌿', note_ta: 'பல்லவ-சோழ செப்பேடுகளில்', note_en: 'Inscribed across Pallava-Chola copperplates' },
-          { ta: 'மதுரை', br: toBrahmi('மதுரை'), gr: '𑌮𑌧𑍁𑌰𑍈', note_ta: 'மாங்குளம் கல்வெட்டு (கி.மு. 3)', note_en: 'Mangulam rock-bed record (3rd c. BCE)' },
-          { ta: 'அறம்', br: toBrahmi('அறம்'), gr: '𑌅𑌱𑌮𑍍', note_ta: 'தமிழுக்கே உரிய றகர ஒலி', note_en: 'Features native Tamil alveolar ற (ṟa)' }
+          { ta: 'தமிழ்', br: toBrahmi('தமிழ்'), note_ta: 'சங்க இலக்கியம் முதல் இன்று வரை', note_en: 'Attested from Sangam caves to today' },
+          { ta: 'காவிரி', br: toBrahmi('காவிரி'), note_ta: 'பல்லவ-சோழ செப்பேடுகளில்', note_en: 'Inscribed across Pallava-Chola copperplates' },
+          { ta: 'மதுரை', br: toBrahmi('மதுரை'), note_ta: 'மாங்குளம் கல்வெட்டு (கி.மு. 3)', note_en: 'Mangulam rock-bed record (3rd c. BCE)' },
+          { ta: 'அறம்', br: toBrahmi('அறம்'), note_ta: 'தமிழுக்கே உரிய றகர ஒலி', note_en: 'Features native Tamil alveolar ற (ṟa)' }
         ];
         box.innerHTML = `
           <div class="g" style="padding:22px;border-radius:26px;display:flex;flex-direction:column;gap:18px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
               <div>
                 <h2 style="font-size:22px;">${T('நான்கு கால எழுத்துப் பரிணாம ஒப்பீடு', '4-Stage Paleographic Glyph Evolution')}</h2>
-                <p style="font-size:13.5px;color:var(--muted);">${T('தமிழி (கி.மு. 3) → வட்டெழுத்து (கி.பி. 6) → பல்லவ-கிரந்தம் (கி.பி. 8) → நவீனத் தமிழ்', 'Compare Tamili (3rd c. BCE) → Vatteluttu (6th c. CE) → Pallava-Grantha (8th c. CE) → Modern Tamil')}</p>
+                <p style="font-size:13.5px;color:var(--muted);">${T('← / → விசைகளால் எழுத்துகளையும், உயிர்மெய் அட்டவணையால் துணைக்குறிகளையும் ஒப்பிடுக', 'Use ← / → arrow keys to step glyphs, and pick any vowel sign to trace உயிர்மெய் compounds')}</p>
               </div>
-              <div style="display:flex;gap:8px;">
-                <button class="chip ${EVO_KIND === 'cons' ? 'on' : ''}" id="evoConsBtn">${T('மெய்யெழுத்துகள் (18)', 'Consonants (18)')}</button>
-                <button class="chip ${EVO_KIND === 'vowel' ? 'on' : ''}" id="evoVowelBtn">${T('உயிரெழுத்துகள் (12)', 'Vowels (12)')}</button>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button class="tt-pill g" id="evoPrevBtn" title="Previous (Left Arrow)">← ${T('முந்தைய', 'Prev')}</button>
+                <button class="tt-pill g" id="evoNextBtn" title="Next (Right Arrow)">${T('அடுத்த', 'Next')} →</button>
+                <button class="chip ${EVO_KIND === 'cons' ? 'on' : ''}" id="evoConsBtn">${T('மெய் / உயிர்மெய் (18)', 'Consonants (18)')}</button>
+                <button class="chip ${EVO_KIND === 'vowel' ? 'on' : ''}" id="evoVowelBtn">${T('உயிர் (12)', 'Vowels (12)')}</button>
               </div>
             </div>
 
             <div class="char-grid">
               ${pool.map((p, i) => `
                 <button class="char-card ${i === EVO_IDX ? 'active' : ''}" data-eidx="${i}">
-                  <span class="char-br brahmi">${esc(p.br)}</span>
-                  <span class="char-ta">${esc(p.ta)} (${esc(p.iso)})</span>
+                  <span class="char-br brahmi">${esc(p.br + (EVO_KIND === 'cons' ? brSign : ''))}</span>
+                  <span class="char-ta">${esc(p.ta + (EVO_KIND === 'cons' ? taSign : ''))} (${esc(EVO_KIND === 'cons' ? p.iso + activeVowel.iso : p.iso)})</span>
                 </button>`).join('')}
             </div>
+
+            ${EVO_KIND === 'cons' ? `
+              <div class="g" style="padding:14px 16px;border-radius:20px;display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                  <span style="font-size:13px;font-weight:700;color:var(--manjal);">${T('உயிர்மெய் இணைப்புப் பரிணாமம் (↑ / ↓ விசைகள்)', 'Uyirmei Compound Diacritic Evolution (↑ / ↓ keys)')} · <span style="color:var(--text);">${esc(dispTa)} (${esc(dispIso)})</span></span>
+                  <span style="font-size:12px;color:var(--muted);">${esc(item.ta)} + ${esc(activeVowel.ta)}</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  ${vowels.map((v, vi) => `
+                    <button class="chip ${vi === EVO_VOWEL_IDX ? 'on' : ''}" data-evidx="${vi}" style="min-width:54px;">
+                      ${esc(item.ta + (TA_SIGNS[vi] || ''))} <span style="opacity:.78;font-size:11.5px;">(${esc(v.iso)})</span>
+                    </button>`).join('')}
+                </div>
+              </div>
+            ` : ''}
 
             <div class="evo-grid">
               <div class="evo-stage">
@@ -243,7 +269,7 @@
                   <div style="font-size:16px;font-weight:700;">${T('தமிழி (Tamil-Brahmi)', 'Tamili (Tamil-Brahmi)')}</div>
                   <div style="font-size:12px;color:var(--muted);">${T('கற்படுக்கை & பானையோடு', 'Cave Beds & Potsherds')}</div>
                 </div>
-                <div class="evo-glyph-box brahmi" style="color:var(--nool-text);">${esc(item.br)}</div>
+                <div class="evo-glyph-box brahmi" style="color:var(--nool-text);">${esc(dispBr)}</div>
                 <p style="font-size:13px;color:var(--muted);">${esc(T(evo.br_ta, evo.br_en))}</p>
               </div>
 
@@ -273,7 +299,7 @@
                   <div style="font-size:16px;font-weight:700;">${T('நவீனத் தமிழ் (Modern)', 'Modern Standard Tamil')}</div>
                   <div style="font-size:12px;color:var(--muted);">${T('அச்சு & ஒருங்குறி (U+0B80)', 'Print & Unicode U+0B80')}</div>
                 </div>
-                <div class="evo-glyph-box serif" style="color:var(--sol);">${esc(item.ta)}</div>
+                <div class="evo-glyph-box serif" style="color:var(--sol);">${esc(dispTa)}</div>
                 <p style="font-size:13px;color:var(--muted);">${esc(T(evo.mod_ta, evo.mod_en))}</p>
               </div>
             </div>
@@ -281,12 +307,12 @@
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
               <div class="g olai-leaf" style="display:flex;flex-direction:column;gap:10px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span style="font-size:13px;font-weight:700;color:var(--manjal);">${T('வடிவ மாற்ற அடுக்கு (Tamili ↔ Modern)', 'Stroke Overlay Morph (Tamili ↔ Modern)')}</span>
+                  <span style="font-size:13px;font-weight:700;color:var(--manjal);">${T('வடிவ மாற்ற அடுக்கு (Tamili ↔ Modern)', 'Stroke Overlay Morph (Tamili ↔ Modern)')} · ${esc(dispBr)} ↔ ${esc(dispTa)}</span>
                   <span style="font-size:12px;color:var(--muted);" id="morphLbl">${MORPH_PCT}%</span>
                 </div>
                 <div class="evo-morph">
-                  <span class="brahmi" id="morphBr" style="color:var(--nool-text);opacity:${(100 - MORPH_PCT) / 100};transform:scale(${1 + (MORPH_PCT / 500)});">${esc(item.br)}</span>
-                  <span class="serif" id="morphTa" style="color:var(--sol);opacity:${MORPH_PCT / 100};transform:scale(${0.85 + (MORPH_PCT / 666)});">${esc(item.ta)}</span>
+                  <span class="brahmi" id="morphBr" style="color:var(--nool-text);opacity:${(100 - MORPH_PCT) / 100};transform:scale(${1 + (MORPH_PCT / 500)});">${esc(dispBr)}</span>
+                  <span class="serif" id="morphTa" style="color:var(--sol);opacity:${MORPH_PCT / 100};transform:scale(${0.85 + (MORPH_PCT / 666)});">${esc(dispTa)}</span>
                 </div>
                 <input type="range" min="0" max="100" value="${MORPH_PCT}" id="morphRange" aria-label="Morph slider">
               </div>
@@ -305,9 +331,12 @@
             </div>
           </div>`;
 
+        document.getElementById('evoPrevBtn').onclick = () => { EVO_IDX = (EVO_IDX - 1 + pool.length) % pool.length; render(); };
+        document.getElementById('evoNextBtn').onclick = () => { EVO_IDX = (EVO_IDX + 1) % pool.length; render(); };
         document.getElementById('evoConsBtn').onclick = () => { EVO_KIND = 'cons'; EVO_IDX = 0; render(); };
         document.getElementById('evoVowelBtn').onclick = () => { EVO_KIND = 'vowel'; EVO_IDX = 0; render(); };
         box.querySelectorAll('[data-eidx]').forEach(b => b.onclick = () => { EVO_IDX = +b.dataset.eidx; render(); });
+        box.querySelectorAll('[data-evidx]').forEach(b => b.onclick = () => { EVO_VOWEL_IDX = +b.dataset.evidx; render(); });
         const rng = document.getElementById('morphRange');
         rng.oninput = () => {
           MORPH_PCT = +rng.value;
@@ -415,7 +444,7 @@
       }
     }
 
-    function getGlyphEvolution(ta, br, kind) {
+    function getGlyphEvolution(ta, br, kind, vIdx = 0, activeVowel = { ta: 'அ', iso: 'a' }) {
       const VAT_PATHS = {
         'அ': 'M28 22 C16 22, 16 42, 28 42 C38 42, 38 22, 28 22 M38 32 C48 32, 54 20, 62 20 L62 62 C52 62, 48 50, 66 50',
         'ஆ': 'M24 22 C14 22, 14 42, 24 42 C34 42, 34 22, 24 22 M34 32 C44 32, 50 20, 56 20 L56 62 M56 46 C66 46, 68 58, 60 64',
@@ -482,17 +511,64 @@
       };
       const vatD = VAT_PATHS[ta] || 'M22 32 C32 18, 54 18, 58 36 C62 54, 34 62, 24 48';
       const palD = PAL_PATHS[ta] || 'M22 22 L58 22 M40 22 L40 62 L24 62';
+      const VAT_MARKS = [
+        '',
+        'M64 22 L74 22 L74 44',
+        'M32 14 C44 6, 62 8, 66 18',
+        'M30 14 C44 6, 64 8, 68 20 M68 14 L74 26',
+        'M44 66 C52 74, 66 72, 68 62',
+        'M40 66 C50 76, 68 74, 72 60 L76 68',
+        'M14 26 C8 34, 8 50, 14 58',
+        'M14 24 C6 34, 6 52, 14 60 L10 66',
+        'M12 24 C6 32, 12 40, 14 44 C8 50, 8 58, 14 64',
+        'M14 26 C8 34, 8 50, 14 58 M66 22 L74 22 L74 44',
+        'M14 24 C6 34, 6 52, 14 60 M66 22 L74 22 L74 46',
+        'M14 26 C8 34, 8 50, 14 58 M66 22 L76 22 L76 60 L66 60'
+      ];
+      const PAL_MARKS = [
+        '',
+        'M66 22 L74 22 L74 60',
+        'M30 12 L64 12 L64 20',
+        'M28 12 L68 12 L68 24 M62 8 L72 8',
+        'M46 66 L46 74 L68 74',
+        'M42 66 L42 74 L72 74 L72 64',
+        'M12 22 L12 60 M12 22 L18 22',
+        'M12 22 L12 62 L18 66 M12 22 L18 22',
+        'M10 22 L16 22 L16 40 L10 40 L10 60 L16 60',
+        'M12 22 L12 60 M66 22 L74 22 L74 60',
+        'M12 22 L12 62 L18 66 M66 22 L74 22 L74 60',
+        'M12 22 L12 60 M66 22 L76 22 L76 60 L66 60'
+      ];
+      const vMark = (kind === 'cons' && vIdx > 0) ? (VAT_MARKS[vIdx] || '') : '';
+      const pMark = (kind === 'cons' && vIdx > 0) ? (PAL_MARKS[vIdx] || '') : '';
+      const isCompound = (kind === 'cons' && vIdx > 0);
       return {
-        vat_svg: `<svg viewBox="0 0 84 84" aria-label="Vatteluttu ${ta}"><path d="${vatD}"/></svg>`,
-        pal_svg: `<svg viewBox="0 0 84 84" aria-label="Pallava-Grantha ${ta}"><path d="${palD}"/></svg>`,
-        br_ta: kind === 'vowel' ? 'நேர்க்கோடுகள் மற்றும் கோண வெட்டுகளால் கல்வெட்டுகளில் செதுக்கப்பட்ட ஆதி வடிவம்.' : 'கல்லில் உளியால் செதுக்க ஏதுவாக நேர்க்கோடுகளும் செங்கோண வளைவுகளும் கொண்ட வடிவம்.',
-        br_en: kind === 'vowel' ? 'Angular, straight-line geometry engineered for chisel engraving on cave rock and potsherds.' : 'Geometric vertical stems and crisp right-angle hooks designed for stone-chisel inscription.',
-        vat_ta: 'பனையோலையில் எழுத்தாணியால் கிழியாமல் எழுத ஏதுவாக வளைந்த வட்ட வடிவம் பெற்ற நிலை.',
-        vat_en: 'Rounded into continuous loops ("round script") so iron styluses would not tear palm leaves.',
-        pal_ta: 'பல்லவ-சோழ கற்கோயில்களில் தலைக்கோடுகளும் (box-heads) கூர்மையான கீழ் வளைவுகளும் பெற்ற வடிவம்.',
-        pal_en: 'Acquired top head-bars and crisp descenders across Pallava-Chola temple granite and copperplates.',
-        mod_ta: 'வீரமாமுனிவர் எ/ஏ, ஒ/ஓ வேறுபாடுகளைச் சீரமைத்த பின் நிலைபெற்ற இன்றைய அச்சு & கணினி வடிவம்.',
-        mod_en: 'Standardized print and Unicode form following 18th-century orthographic distinction of short/long e and o.'
+        vat_svg: `<svg viewBox="0 0 84 84" aria-label="Vatteluttu ${ta}"><path d="${vatD}"/>${vMark ? `<path d="${vMark}" stroke="var(--nool-text)"/>` : ''}</svg>`,
+        pal_svg: `<svg viewBox="0 0 84 84" aria-label="Pallava-Grantha ${ta}"><path d="${palD}"/>${pMark ? `<path d="${pMark}" stroke="var(--manjal)"/>` : ''}</svg>`,
+        br_ta: isCompound
+          ? `அடிப்படை மெய்யுடன் (${ta}) ‘${activeVowel.ta}’ உயிர்க்குறி வலப்புறம்/மேற்புறம் நேர்க்கோடாக இணைந்த தமிழி வடிவம்.`
+          : (kind === 'vowel' ? 'நேர்க்கோடுகள் மற்றும் கோண வெட்டுகளால் கல்வெட்டுகளில் செதுக்கப்பட்ட ஆதி வடிவம்.' : 'கல்லில் உளியால் செதுக்க ஏதுவாக நேர்க்கோடுகளும் செங்கோண வளைவுகளும் கொண்ட வடிவம்.'),
+        br_en: isCompound
+          ? `Tamili attaches the ‘${activeVowel.iso}’ vowel stroke directly to the upper or right stem of ${ta}.`
+          : (kind === 'vowel' ? 'Angular, straight-line geometry engineered for chisel engraving on cave rock and potsherds.' : 'Geometric vertical stems and crisp right-angle hooks designed for stone-chisel inscription.'),
+        vat_ta: isCompound
+          ? `வட்டெழுத்தில் உயிர்க்குறி (சிவப்புக் கோடு) மெய்யெழுத்தைச் சுற்றி வளைந்த சுழியாக இணைந்த நிலை.`
+          : 'பனையோலையில் எழுத்தாணியால் கிழியாமல் எழுத ஏதுவாக வளைந்த வட்ட வடிவம் பெற்ற நிலை.',
+        vat_en: isCompound
+          ? `Vatteluttu wraps the ‘${activeVowel.iso}’ diacritic (highlighted stroke) around the rounded consonant loop.`
+          : 'Rounded into continuous loops ("round script") so iron styluses would not tear palm leaves.',
+        pal_ta: isCompound
+          ? `பல்லவ-சோழ கல்வெட்டுகளில் உயிர்க்குறி (மஞ்சள் கோடு) தலைக்கோட்டுடனும் கொம்பு/கால் குறியீடுகளுடனும் நிலைபெற்ற வடிவம்.`
+          : 'பல்லவ-சோழ கற்கோயில்களில் தலைக்கோடுகளும் (box-heads) கூர்மையான கீழ் வளைவுகளும் பெற்ற வடிவம்.',
+        pal_en: isCompound
+          ? `Pallava-Chola epigraphy formalizes the ‘${activeVowel.iso}’ marker (gold stroke) into distinct pre- and post-posed signs.`
+          : 'Acquired top head-bars and crisp descenders across Pallava-Chola temple granite and copperplates.',
+        mod_ta: isCompound
+          ? `இன்றைய தமிழில் கொம்பு (ெ, ே, ை), கால் (ா), சுழி (ி, ீ) ஆகிய துணைக்குறிகள் தரப்படுத்தப்பட்ட உயிர்மெய் வடிவம்.`
+          : 'வீரமாமுனிவர் எ/ஏ, ஒ/ஓ வேறுபாடுகளைச் சீரமைத்த பின் நிலைபெற்ற இன்றைய அச்சு & கணினி வடிவம்.',
+        mod_en: isCompound
+          ? `Modern Tamil standardizes pre-posed kombu (ெ, ே, ை) and post-posed diacritics for ${ta} + ${activeVowel.ta}.`
+          : 'Standardized print and Unicode form following 18th-century orthographic distinction of short/long e and o.'
       };
     }
 
@@ -514,6 +590,29 @@
       render();
     };
     document.querySelectorAll('.sc-tab').forEach(b => b.onclick = () => { TAB = b.dataset.tab; render(); });
+
+    document.addEventListener('keydown', e => {
+      if (TAB !== 'evolution' || !DATA) return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      const pool = EVO_KIND === 'vowel' ? DATA.vowels : DATA.consonants;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        EVO_IDX = (EVO_IDX + 1) % pool.length;
+        render();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        EVO_IDX = (EVO_IDX - 1 + pool.length) % pool.length;
+        render();
+      } else if (e.key === 'ArrowDown' && EVO_KIND === 'cons') {
+        e.preventDefault();
+        EVO_VOWEL_IDX = (EVO_VOWEL_IDX + 1) % DATA.vowels.length;
+        render();
+      } else if (e.key === 'ArrowUp' && EVO_KIND === 'cons') {
+        e.preventDefault();
+        EVO_VOWEL_IDX = (EVO_VOWEL_IDX - 1 + DATA.vowels.length) % DATA.vowels.length;
+        render();
+      }
+    });
 
     fetch('/scripts/scripts.json').then(r => r.json()).then(d => { DATA = d; render(); });
   </script>
