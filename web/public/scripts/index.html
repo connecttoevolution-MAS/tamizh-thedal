@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ta" data-theme="iravu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>எழுத்து · Ancient Tamil Scripts | Tamizh Thedal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&family=Anek+Tamil:wght@400;500;600;700&family=Noto+Sans+Brahmi&family=Noto+Serif+Tamil:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <style>
+    .brahmi { font-family: "Noto Sans Brahmi", "Segoe UI Historic", sans-serif; }
+    .sc-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sc-tab { padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; border: 1px solid var(--glass-border); background: var(--glass); min-height: 42px; }
+    .sc-tab.active { background: var(--manjal); color: #1B1E3C; border-color: var(--manjal); }
+
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .chip { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--glass-border); background: var(--glass); min-height: 36px; }
+    .chip.on { background: var(--nool); color: #fff; border-color: var(--nool); }
+
+    .site-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 880px) { .site-grid { grid-template-columns: 1fr; } }
+    .site-list { display: flex; flex-direction: column; gap: 10px; max-height: 74vh; overflow-y: auto; padding-right: 4px; }
+    .site-btn { text-align: left; padding: 14px 18px; border-radius: 20px; border: 1px solid var(--glass-border); background: var(--glass); transition: transform var(--m-half), border-color var(--m-half); }
+    .site-btn:hover { transform: translateX(3px); border-color: var(--manjal); }
+    .site-btn.active { border-color: var(--nool); box-shadow: 0 0 0 2px rgba(229, 72, 77, .35); }
+
+    .site-detail { padding: 24px; border-radius: 28px; display: flex; flex-direction: column; gap: 16px; }
+    .site-img-wrap { border-radius: 20px; overflow: hidden; border: 1px solid var(--glass-border); max-height: 320px; background: rgba(0,0,0,.22); display: flex; align-items: center; justify-content: center; }
+    .site-img-wrap img { width: 100%; max-height: 320px; object-fit: cover; display: block; }
+    .script-banner { padding: 16px 20px; border-radius: 18px; background: rgba(229, 72, 77, .12); border: 1px solid var(--nool); font-size: clamp(22px, 3vw, 30px); text-align: center; letter-spacing: .04em; }
+
+    .char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+    .char-card { padding: 12px 8px; border-radius: 18px; text-align: center; border: 1px solid var(--glass-border); background: var(--glass); transition: transform var(--m-half), border-color var(--m-half); }
+    .char-card:hover { transform: translateY(-2px); border-color: var(--manjal); }
+    .char-card.active { background: var(--manjal); color: #1B1E3C; border-color: var(--manjal); }
+    .char-br { font-size: 28px; display: block; line-height: 1.3; }
+    .char-ta { font-size: 16px; font-weight: 700; }
+
+    .combo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 12px; }
+    .combo-cell { padding: 10px 6px; border-radius: 14px; text-align: center; background: var(--glass); border: 1px solid var(--glass-border); }
+
+    .unique-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .unique-card { padding: 14px 16px; border-radius: 18px; background: rgba(242, 181, 68, .1); border: 1px solid rgba(242, 181, 68, .35); display: flex; align-items: center; gap: 14px; }
+
+    .trans-box { padding: 22px; border-radius: 26px; display: flex; flex-direction: column; gap: 16px; }
+    .trans-in { width: 100%; padding: 14px 18px; border-radius: 18px; border: 1px solid var(--glass-border); background: var(--glass); font-size: 20px; outline: none; }
+    .trans-out { padding: 22px; border-radius: 20px; background: rgba(25, 167, 160, .12); border: 1px solid var(--ezhuthu); font-size: clamp(28px, 4vw, 42px); text-align: center; min-height: 92px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+
+    .quiz-card { padding: 24px; border-radius: 28px; display: flex; flex-direction: column; gap: 18px; max-width: 760px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 600px) { .quiz-opts { grid-template-columns: 1fr; } }
+    .quiz-opt { padding: 14px 18px; border-radius: 18px; border: 1px solid var(--glass-border); background: var(--glass); font-size: 18px; font-weight: 600; text-align: left; }
+    .quiz-opt:hover { border-color: var(--manjal); }
+    .quiz-opt.good { background: rgba(143, 209, 106, .22); border-color: var(--sol); }
+    .quiz-opt.bad { background: rgba(229, 72, 77, .22); border-color: var(--nool); }
+
+    .tl-spine { border-left: 3px solid var(--nool); padding-left: 22px; margin-left: 10px; display: flex; flex-direction: column; gap: 16px; }
+    .tl-item { position: relative; padding: 18px 20px; border-radius: 22px; }
+    .tl-item::before { content: ""; position: absolute; left: -31px; top: 24px; width: 14px; height: 14px; border-radius: 50%; background: var(--manjal); border: 3px solid var(--bg); }
+    .soll-chip { border: 1.5px solid var(--nool); color: var(--nool-text); background: transparent; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; margin: 3px 4px 3px 0; min-height: 36px; }
+  </style>
+</head>
+<body>
+  <div class="tt-shell">
+    <header class="tt-topbar">
+      <a class="tt-brand" href="/"><span class="tt-brand-dot"></span><span>எழுத்து</span><span class="tt-brand-sub">Ancient Scripts</span></a>
+      <nav class="tt-nav g desktop-only" aria-label="Primary">
+        <a href="/">முகப்பு <span class="sub">Home</span></a>
+        <a href="/corpus/">சொல்லகம் <span class="sub">Sollagam</span></a>
+        <a href="/grammar/">நூற்பா <span class="sub">Noorpa</span></a>
+        <a class="active" href="/scripts/">எழுத்து <span class="sub">Scripts</span></a>
+      </nav>
+      <div class="tt-controls">
+        <button class="tt-pill g" id="langBtn">த / En</button>
+        <button class="tt-pill g" id="ttThemeBtn">பகல்</button>
+      </div>
+    </header>
+
+    <div class="sc-tabs" id="tabBar">
+      <button class="sc-tab active" data-tab="sites">கல்வெட்டுகள் · Inscriptions</button>
+      <button class="sc-tab" data-tab="abugida">தமிழி அரிச்சுவடி · Script Matrix</button>
+      <button class="sc-tab" data-tab="converter">தமிழ் → தமிழி · Transliterator</button>
+      <button class="sc-tab" data-tab="quiz">எழுத்துப் பயிற்சி · Epigraphy Quiz</button>
+      <button class="sc-tab" data-tab="timeline">காலக்கோடு · Timeline</button>
+    </div>
+
+    <section id="tabContent"></section>
+  </div>
+
+  <nav class="tt-tabbar g" aria-label="Mobile Navigation">
+    <a href="/"><span>முகப்பு</span></a>
+    <a href="/corpus/"><span>சொல்லகம்</span></a>
+    <a href="/grammar/"><span>நூற்பா</span></a>
+    <a class="active" href="/scripts/"><span>எழுத்து</span></a>
+  </nav>
+
+  <script src="/assets/shell.js"></script>
+  <script>
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let DATA = null, TAB = 'sites', SITE_ID = 'mangulam', SCRIPT_FILTER = 'all', CONS_IDX = 0;
+    let QUIZ_IDX = 0, QUIZ_SCORE = 0, QUIZ_PICK = null;
+    let LANG = localStorage.getItem('noorpa_lang') || 'ta';
+
+    const T = (ta, en) => (LANG === 'en' ? en : ta);
+
+    function render() {
+      if (!DATA) return;
+      document.querySelectorAll('.sc-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === TAB));
+      const box = document.getElementById('tabContent');
+
+      if (TAB === 'sites') {
+        const filtered = DATA.inscriptions.filter(x => SCRIPT_FILTER === 'all' || x.script.toLowerCase().includes(SCRIPT_FILTER));
+        const cur = filtered.find(x => x.id === SITE_ID) || filtered[0] || DATA.inscriptions[0];
+        SITE_ID = cur.id;
+        box.innerHTML = `
+          <div class="filter-row">
+            <button class="chip ${SCRIPT_FILTER === 'all' ? 'on' : ''}" data-sf="all">${T('அனைத்தும்', 'All')} (${DATA.inscriptions.length})</button>
+            <button class="chip ${SCRIPT_FILTER === 'tamil-brahmi' ? 'on' : ''}" data-sf="tamil-brahmi">Tamil-Brahmi (Tamili)</button>
+            <button class="chip ${SCRIPT_FILTER === 'vatteluttu' ? 'on' : ''}" data-sf="vatteluttu">Vatteluttu</button>
+          </div>
+          <div class="site-grid">
+            <div class="site-list">
+              ${filtered.map(s => `
+                <button class="site-btn ${s.id === cur.id ? 'active' : ''}" data-sid="${s.id}">
+                  <div style="font-size:12px;color:var(--manjal);font-weight:700;">${esc(s.script)}</div>
+                  <div style="font-size:17px;font-weight:700;">${esc(T(s.title_ta, s.title_en))}</div>
+                  <div style="font-size:12.5px;color:var(--muted);">${esc(T(s.period_ta, s.period_en))}</div>
+                </button>`).join('')}
+            </div>
+            <div class="g site-detail">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <h1 style="font-size:26px;">${esc(T(cur.title_ta, cur.title_en))}</h1>
+                  <div style="font-size:13.5px;color:var(--muted);">${esc(T(cur.site_ta, cur.site_en))} · ${esc(T(cur.period_ta, cur.period_en))}</div>
+                </div>
+                <a class="tt-pill g" href="${esc(cur.source_url)}" target="_blank" rel="noopener">${esc(cur.source_label)} ↗</a>
+              </div>
+              <div class="site-img-wrap">
+                <img src="${esc(cur.image)}" alt="${esc(cur.title_en)}" loading="lazy">
+              </div>
+              <div class="script-banner brahmi">${esc(cur.script_text)}</div>
+              <div class="g olai-leaf">
+                <div style="font-size:12px;font-weight:700;color:var(--manjal);">${T('தமிழ் வாசிப்பு', 'Tamil Reading')}</div>
+                <div class="serif" style="font-size:19px;margin:4px 0;">${esc(cur.tamil_text)}</div>
+                <p style="font-size:14.5px;color:var(--muted);">${esc(T(cur.meaning_ta, cur.meaning_en))}</p>
+                <div style="margin-top:8px;">${(cur.sollagam_words || []).map(w => `<button class="soll-chip" data-soll="${esc(w)}">${esc(w)} · Sollagam ↗</button>`).join('')}</div>
+              </div>
+            </div>
+          </div>`;
+        box.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { SCRIPT_FILTER = b.dataset.sf; render(); });
+        box.querySelectorAll('[data-sid]').forEach(b => b.onclick = () => { SITE_ID = b.dataset.sid; render(); });
+        box.querySelectorAll('[data-soll]').forEach(b => b.onclick = () => { localStorage.setItem('sollagam_q', b.dataset.soll); window.open('/corpus/', '_blank'); });
+      } else if (TAB === 'abugida') {
+        const c = DATA.consonants[CONS_IDX];
+        const uniques = DATA.consonants.filter(x => x.cat.includes('Unique'));
+        box.innerHTML = `
+          <div class="g" style="padding:22px;border-radius:26px;display:flex;flex-direction:column;gap:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+              <h2 style="font-size:22px;">${T('தமிழி மெய்யெழுத்துகள் (18) · உயிர்மெய் இணைப்பு', 'Tamil-Brahmi Consonants & Vowel Matrix')}</h2>
+              <span style="font-size:13px;color:var(--muted);">Unicode U+11000–U+1107F</span>
+            </div>
+            <div class="char-grid">
+              ${DATA.consonants.map((item, idx) => `
+                <button class="char-card ${idx === CONS_IDX ? 'active' : ''}" data-c="${idx}">
+                  <span class="char-br brahmi">${esc(item.br)}</span>
+                  <span class="char-ta">${esc(item.ta)} (${esc(item.iso)})</span>
+                </button>`).join('')}
+            </div>
+            <div class="g" style="padding:18px;border-radius:20px;">
+              <div style="font-size:14px;color:var(--manjal);font-weight:700;">${esc(c.ta)} · ${esc(c.cat)} · IPA ${esc(c.ipa)}</div>
+              <div class="combo-grid">
+                ${DATA.vowels.map(v => `
+                  <div class="combo-cell">
+                    <div class="brahmi" style="font-size:26px;">${esc(c.br + v.sign)}</div>
+                    <div style="font-size:13px;font-weight:700;">${esc(c.iso)} + ${esc(v.iso)}</div>
+                  </div>`).join('')}
+              </div>
+            </div>
+            <div>
+              <h3 style="font-size:17px;margin-bottom:10px;color:var(--manjal);">${T('தமிழுக்கே உரிய 4 சிறப்பெழுத்துகள் (தமிழியில்)', 'Four Unique Tamil Letters in Tamil-Brahmi')}</h3>
+              <div class="unique-grid">
+                ${uniques.map(u => `
+                  <div class="unique-card">
+                    <span class="brahmi" style="font-size:32px;line-height:1;">${esc(u.br)}</span>
+                    <div>
+                      <div style="font-size:18px;font-weight:700;">${esc(u.ta)} · ${esc(u.iso)}</div>
+                      <div style="font-size:12.5px;color:var(--muted);">IPA ${esc(u.ipa)}</div>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>`;
+        box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { CONS_IDX = +b.dataset.c; render(); });
+      } else if (TAB === 'converter') {
+        const presets = ['தமிழ்', 'அம்மா', 'நெடுஞ்செழியன்', 'அதியன்', 'பானை ஒறி', 'பாழி', 'பூங்கொடி'];
+        box.innerHTML = `
+          <div class="g trans-box">
+            <div>
+              <h2 style="font-size:22px;">${T('தமிழ் → தமிழி (Tamil-Brahmi) நேரடி மாற்றம்', 'Live Modern Tamil to Tamil-Brahmi Converter')}</h2>
+              <p style="font-size:13.5px;color:var(--muted);">${T('இன்றைய தமிழ்ச் சொற்களைத் தட்டச்சு செய்தால், 2,200 ஆண்டுகளுக்கு முந்தைய தமிழி எழுத்தில் காணலாம்.', 'Type modern Tamil below to see how it maps into 3rd century BCE Tamil-Brahmi (U+11000).')}</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${presets.map(p => `<button class="tt-pill g" data-pre="${esc(p)}">${esc(p)}</button>`).join('')}
+            </div>
+            <input class="trans-in" id="taIn" value="தமிழ்" placeholder="Type Tamil here...">
+            <div class="trans-out brahmi" id="brOut"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <span style="font-size:13px;color:var(--muted);" id="brCode"></span>
+              <button class="soll-chip" id="convSollBtn">${T('சொல்லகத்தில் தேடு ↗', 'Search in Sollagam ↗')}</button>
+            </div>
+          </div>`;
+        const run = () => {
+          const val = document.getElementById('taIn').value.normalize('NFC');
+          const out = toBrahmi(val);
+          document.getElementById('brOut').textContent = out;
+          document.getElementById('brCode').textContent = [...out].slice(0, 12).map(ch => 'U+' + ch.codePointAt(0).toString(16).toUpperCase()).join(' ');
+        };
+        document.getElementById('taIn').oninput = run;
+        box.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { document.getElementById('taIn').value = b.dataset.pre; run(); });
+        document.getElementById('convSollBtn').onclick = () => {
+          const q = document.getElementById('taIn').value.trim();
+          if (q) { localStorage.setItem('sollagam_q', q); window.open('/corpus/', '_blank'); }
+        };
+        run();
+      } else if (TAB === 'quiz') {
+        const qs = DATA.quiz || [];
+        if (QUIZ_IDX >= qs.length) {
+          box.innerHTML = `
+            <div class="g quiz-card">
+              <div style="font-size:13px;font-weight:700;color:var(--manjal);">${T('பயிற்சி முடிந்தது', 'Quiz Complete')}</div>
+              <h2 style="font-size:28px;">${QUIZ_SCORE} / ${qs.length}</h2>
+              <p style="color:var(--muted);">${T('தமிழி கல்வெட்டுகளை வாசிக்கும் பயிற்சியை முடித்துவிட்டீர்கள்!', 'You finished reading real Tamil-Brahmi inscriptions from Mangulam, Jambai, Keeladi, and Egypt.')}</p>
+              <button class="tt-pill g" style="align-self:flex-start;" id="quizResetBtn">${T('மீண்டும் தொடங்கு', 'Play Again')}</button>
+            </div>`;
+          document.getElementById('quizResetBtn').onclick = () => { QUIZ_IDX = 0; QUIZ_SCORE = 0; QUIZ_PICK = null; render(); };
+          return;
+        }
+        const q = qs[QUIZ_IDX];
+        box.innerHTML = `
+          <div class="g quiz-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13px;font-weight:700;color:var(--manjal);">${T('கேள்வி', 'Question')} ${QUIZ_IDX + 1} / ${qs.length}</span>
+              <span style="font-size:13px;color:var(--muted);">${T('மதிப்பெண்', 'Score')}: ${QUIZ_SCORE}</span>
+            </div>
+            <div style="font-size:15px;color:var(--muted);">${T('இந்தத் தமிழிக் கல்வெட்டுச் சொல்லைத் தமிழில் வாசிக்கவும்:', 'Read this Tamil-Brahmi inscription in modern Tamil:')}</div>
+            <div class="script-banner brahmi">${esc(q.br)}</div>
+            <div class="quiz-opts">
+              ${q.options.map((opt, i) => {
+                let cls = '';
+                if (QUIZ_PICK !== null) {
+                  if (i === q.answer) cls = 'good';
+                  else if (i === QUIZ_PICK) cls = 'bad';
+                }
+                return `<button class="quiz-opt ${cls}" data-qi="${i}" ${QUIZ_PICK !== null ? 'disabled' : ''}>${esc(opt)}</button>`;
+              }).join('')}
+            </div>
+            ${QUIZ_PICK !== null ? `
+              <div class="g olai-leaf">
+                <div style="font-weight:700;color:${QUIZ_PICK === q.answer ? 'var(--sol)' : 'var(--nool-text)'};">${QUIZ_PICK === q.answer ? T('சரி ✓', 'Correct ✓') : T('தவறு — சரியான வாசிப்பு:', 'Not quite — reading:')}</div>
+                <p style="margin-top:4px;font-size:14.5px;color:var(--muted);">${esc(T(q.hint_ta, q.hint_en))}</p>
+              </div>
+              <button class="tt-pill g" style="align-self:flex-end;" id="quizNextBtn">${QUIZ_IDX + 1 < qs.length ? T('அடுத்த கேள்வி →', 'Next →') : T('முடிவைக் காண் →', 'See Score →')}</button>
+            ` : ''}
+          </div>`;
+        box.querySelectorAll('[data-qi]').forEach(b => b.onclick = () => {
+          QUIZ_PICK = +b.dataset.qi;
+          if (QUIZ_PICK === q.answer) QUIZ_SCORE++;
+          render();
+        });
+        if (document.getElementById('quizNextBtn')) {
+          document.getElementById('quizNextBtn').onclick = () => { QUIZ_IDX++; QUIZ_PICK = null; render(); };
+        }
+      } else {
+        box.innerHTML = `
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start;">
+            <div class="tl-spine">
+              ${DATA.timeline.map(t => `
+                <div class="g tl-item">
+                  <div style="font-size:12.5px;font-weight:700;color:var(--manjal);">${esc(t.era)}</div>
+                  <h3 style="font-size:19px;margin:4px 0;">${esc(T(t.title_ta, t.title_en))}</h3>
+                  <p style="font-size:14.5px;color:var(--muted);">${esc(T(t.desc_ta, t.desc_en))}</p>
+                </div>`).join('')}
+            </div>
+            ${DATA.vatteluttu_chart ? `
+              <div class="g" style="padding:16px;border-radius:22px;display:flex;flex-direction:column;gap:10px;">
+                <div style="font-size:13px;font-weight:700;color:var(--manjal);">${T('வட்டெழுத்து அரிச்சுவடி', 'Vatteluttu Script Chart')}</div>
+                <img src="${esc(DATA.vatteluttu_chart)}" alt="Vatteluttu Chart" style="width:100%;border-radius:12px;background:#fff;padding:6px;">
+                <a class="tt-pill g" href="https://en.wikipedia.org/wiki/Vatteluttu" target="_blank" rel="noopener">Wikipedia · Vatteluttu ↗</a>
+              </div>` : ''}
+          </div>`;
+      }
+    }
+
+    function toBrahmi(str) {
+      const MAP = {
+        'அ':'𑀅','ஆ':'𑀆','இ':'𑀇','ஈ':'𑀈','உ':'𑀉','ஊ':'𑀊','எ':'𑀏','ஏ':'𑀏','ஐ':'𑀐','ஒ':'𑀑','ஓ':'𑀑','ஔ':'𑀒',
+        'க':'𑀓','ங':'𑀗','ச':'𑀘','ஞ':'𑀜','ட':'𑀝','ண':'𑀡','த':'𑀢','ந':'𑀦','ப':'𑀧','ம':'𑀫',
+        'ய':'𑀬','ர':'𑀭','ல':'𑀮','வ':'𑀯','ழ':'𑀵','ள':'𑀴','ற':'𑀶','ன':'𑀷',
+        'ா':'𑀸','ி':'𑀺','ீ':'𑀻','ு':'𑀼','ூ':'𑀽','ெ':'𑁂','ே':'𑁂','ை':'𑁃','ொ':'𑁄','ோ':'𑁄','ௌ':'𑁅','்':'𑁆','ஃ':'𑀂'
+      };
+      return [...str.normalize('NFC')].map(ch => MAP[ch] || ch).join('');
+    }
+
+    document.getElementById('ttThemeBtn').onclick = () => TTShell.toggleTheme();
+    document.getElementById('langBtn').onclick = () => {
+      LANG = LANG === 'ta' ? 'en' : 'ta';
+      localStorage.setItem('noorpa_lang', LANG);
+      document.getElementById('langBtn').textContent = LANG === 'ta' ? 'த / En' : 'En / த';
+      render();
+    };
+    document.querySelectorAll('.sc-tab').forEach(b => b.onclick = () => { TAB = b.dataset.tab; render(); });
+
+    fetch('/scripts/scripts.json').then(r => r.json()).then(d => { DATA = d; render(); });
+  </script>
+</body>
+</html>

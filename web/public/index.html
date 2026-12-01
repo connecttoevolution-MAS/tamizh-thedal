@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ta" data-theme="iravu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>தமிழ்த் தேடல் · Tamizh Thedal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&family=Anek+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <style>
+    .hub-hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 36px; align-items: center; padding: 14px 0; }
+    @media (max-width: 860px) { .hub-hero { grid-template-columns: 1fr; } }
+    .hub-title { font-size: clamp(36px, 5vw, 56px); line-height: 1.18; font-weight: 700; margin: 10px 0 14px; }
+    .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .tool-card { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+    .tool-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .badge { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge.live { background: rgba(143, 209, 106, .18); color: var(--sol); }
+    .badge.soon { background: var(--glass); color: var(--muted); }
+    .stat-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stat-chips span { padding: 4px 10px; border-radius: 999px; font-size: 12.5px; background: var(--glass); border: 1px solid var(--glass-border); color: var(--muted); }
+    dialog.g { margin: auto; color: var(--text); padding: 24px; max-width: 460px; width: 92%; }
+    dialog::backdrop { background: rgba(6, 9, 20, .68); }
+    .modal-in { width: 100%; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--glass-border); background: var(--glass); margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="tt-shell">
+    <header class="tt-topbar">
+      <a class="tt-brand" href="/"><span class="tt-brand-dot"></span><span>தமிழ்த் தேடல்</span><span class="tt-brand-sub">Tamizh Thedal</span></a>
+      <nav class="tt-nav g desktop-only" aria-label="Primary">
+        <a class="active" href="/">முகப்பு <span class="sub">Home</span></a>
+        <a href="/corpus/">சொல்லகம் <span class="sub">Sollagam</span></a>
+        <a href="/grammar/">நூற்பா <span class="sub">Noorpa</span></a>
+      </nav>
+      <div class="tt-controls">
+        <button class="tt-pill g" id="donateBtn">Support Trust</button>
+        <button class="tt-pill g" id="feedbackBtn">Feedback</button>
+        <button class="tt-pill g" id="ttThemeBtn">பகல்</button>
+      </div>
+    </header>
+
+    <section class="hub-hero">
+      <div>
+        <div style="font-size:14px;font-weight:600;letter-spacing:.08em;color:var(--manjal);">100% FREE · ZERO-AI RUNTIME · SOURCE-VERIFIED</div>
+        <h1 class="hub-title">செவ்வியல் தமிழும் இலக்கணமும்</h1>
+        <p style="font-size:18px;color:var(--muted);max-width:560px;">Explore 65 classical Tamil texts by word, concept, and proximity, or walk through Tolkappiyam and Nannool step by step in motion.</p>
+      </div>
+      <div class="g olai-leaf float">
+        <div style="font-size:12px;font-weight:600;color:var(--manjal);">தமிழ்த் தேடல் · Tamizh Thedal</div>
+        <div class="serif" style="font-size:18px;margin-top:6px;">கற்க கசடறக் கற்பவை கற்றபின்<br>நிற்க அதற்குத் தக.</div>
+      </div>
+    </section>
+
+    <section class="hub-grid">
+      <article class="g tool-card">
+        <div>
+          <div class="tool-head">
+            <div><h2 style="font-size:22px;">சொல்லகம் · Sollagam</h2><div style="font-size:13px;color:var(--ezhuthu);font-weight:600;">Tool 1 · Corpus Explorer</div></div>
+            <span class="badge live">Live</span>
+          </div>
+          <p style="font-size:14.5px;color:var(--muted);margin-top:10px;">Search 65 classical Tamil texts by Tamil word, Tanglish, English concept, or proximity, with a full-text book reader.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="stat-chips"><span>65 Texts</span><span>754,545 Words</span><span>248,973 Tagged</span></div>
+          <a class="btn-nool" href="/corpus/">Open Sollagam →</a>
+        </div>
+      </article>
+
+      <article class="g tool-card">
+        <div>
+          <div class="tool-head">
+            <div><h2 style="font-size:22px;">நூற்பா · Noorpa</h2><div style="font-size:13px;color:var(--manjal);font-weight:600;">Tool 2 · Interactive Grammar Lab</div></div>
+            <span class="badge live">Live</span>
+          </div>
+          <p style="font-size:14.5px;color:var(--muted);margin-top:10px;">Learn Tamil grammar in motion from beginner to ultra-complex across 7 kinetic labs and 2,009 sutras from Tolkappiyam and Nannool.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="stat-chips"><span>2,009 Sutras</span><span>28 Stops</span><span>7 Kinetic Labs</span></div>
+          <a class="btn-manjal" href="/grammar/">Open Noorpa →</a>
+        </div>
+      </article>
+
+      <article class="g tool-card">
+        <div>
+          <div class="tool-head">
+            <div><h2 style="font-size:22px;">எழுத்து · Ancient Scripts</h2><div style="font-size:13px;color:var(--porul);font-weight:600;">Tool 3 · Epigraphy &amp; Tamili</div></div>
+            <span class="badge live">Live</span>
+          </div>
+          <p style="font-size:14.5px;color:var(--muted);margin-top:10px;">Interactive archive of Tamil-Brahmi (Tamili), Vatteluttu, cave inscriptions, and palm-leaf script evolution mapped to modern Tamil.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="stat-chips"><span>Tamili</span><span>Vatteluttu</span><span>Inscriptions</span></div>
+          <a class="btn-nool" style="background:var(--porul);box-shadow:0 12px 28px rgba(154,140,255,.35);" href="/scripts/">Open Scripts →</a>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <nav class="tt-tabbar g" aria-label="Mobile Navigation">
+    <a class="active" href="/"><span>முகப்பு</span></a>
+    <a href="/corpus/"><span>சொல்லகம்</span></a>
+    <a href="/grammar/"><span>நூற்பா</span></a>
+  </nav>
+
+  <dialog class="g" id="donateModal">
+    <h3 style="margin-bottom:8px;">Support Tamizh Thedal Trust</h3>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">Tamizh Thedal is free for everyone. Voluntary contributions will support the upcoming Tamizh Thedal Trust for digitizing and hosting classical Tamil texts.</p>
+    <div style="display:flex;justify-content:flex-end;"><button class="tt-pill g" id="closeDonate">Close</button></div>
+  </dialog>
+
+  <dialog class="g" id="feedbackModal">
+    <h3 style="margin-bottom:8px;">Send Feedback</h3>
+    <form id="fbForm">
+      <input class="modal-in" type="text" id="fbName" placeholder="Your name (optional)">
+      <textarea class="modal-in" id="fbText" rows="4" placeholder="Your message..." required></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="tt-pill g" type="button" id="closeFb">Cancel</button>
+        <button class="btn-nool" type="submit">Submit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/assets/shell.js"></script>
+  <script>
+    document.getElementById('ttThemeBtn').onclick = () => TTShell.toggleTheme();
+    document.getElementById('donateBtn').onclick = () => document.getElementById('donateModal').showModal();
+    document.getElementById('closeDonate').onclick = () => document.getElementById('donateModal').close();
+    document.getElementById('feedbackBtn').onclick = () => document.getElementById('feedbackModal').showModal();
+    document.getElementById('closeFb').onclick = () => document.getElementById('feedbackModal').close();
+    document.getElementById('fbForm').onsubmit = async e => {
+      e.preventDefault();
+      try { await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: document.getElementById('fbName').value, note: document.getElementById('fbText').value }) }); } catch (err) {}
+      document.getElementById('feedbackModal').close();
+    };
+  </script>
+</body>
+</html>

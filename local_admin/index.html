@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<title>Tamil Corpus Research Dashboard</title>
+<style>
+  :root { --bg: #0f1117; --panel: #171a23; --border: #272b38; --text: #e6e8ef; --muted: #8b92a5; --accent: #f59e0b; --accent2: #38bdf8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Tamil Sangam MN", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+  header { padding: 10px 20px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 16px; font-weight: 600; color: var(--accent); }
+  .stats { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+  .stats b { color: var(--text); }
+  .export-btns, .ai-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn { background: #232836; color: var(--text); border: 1px solid var(--border); padding: 6px 11px; border-radius: 6px; cursor: pointer; font-size: 12px; text-decoration: none; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+  .btn.ai { background: #1e3a5f; border-color: var(--accent2); color: #e0f2fe; }
+  .btn.ai:hover { background: #264a78; }
+  .controls { padding: 8px 20px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #13161f; }
+  .ai-bar { padding: 8px 20px; border-bottom: 1px solid var(--border); background: #111520; font-size: 12px; }
+  input, select, textarea { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; font-size: 12px; }
+  input[type="number"] { width: 64px; }
+  .main { flex: 1; display: grid; grid-template-columns: 46% 54%; min-height: 0; }
+  .left { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+  .table-wrap { flex: 1; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { position: sticky; top: 0; background: var(--panel); text-align: left; padding: 8px 12px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--border); }
+  td { padding: 7px 12px; border-bottom: 1px solid #1e222e; cursor: pointer; }
+  tr:hover td { background: #1d212d; }
+  tr.selected td { background: #262b3b; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 11px; background: #232836; color: var(--accent2); }
+  .pager { padding: 8px 12px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+  .right { display: flex; flex-direction: column; min-height: 0; padding: 16px 20px; overflow-y: auto; }
+  .word-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .word-title { font-size: 26px; font-weight: 700; color: var(--accent); margin: 0; }
+  .tag-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .tag-btn { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; font-size: 12px; }
+  .tag-btn.selected { background: var(--accent2); color: #0b111a; border-color: var(--accent2); font-weight: 600; }
+  .notes-row { display: flex; gap: 8px; margin-top: 10px; width: 100%; }
+  .notes-row input { flex: 1; }
+  .occ-list { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .occ-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+  .occ-meta { font-size: 12px; color: var(--accent2); margin-bottom: 6px; }
+  .occ-line { font-size: 15px; line-height: 1.6; }
+  mark { background: rgba(245, 158, 11, 0.28); color: #fcd34d; padding: 0 2px; border-radius: 3px; }
+  mark.b { background: rgba(56, 189, 248, 0.28); color: #7dd3fc; }
+  .prox-panel { flex: 1; display: none; flex-direction: column; min-height: 0; padding: 16px 20px; overflow-y: auto; gap: 12px; }
+  .prox-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: var(--panel); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); }
+  .prox-form input[type="text"] { min-width: 240px; flex: 1; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; width: 560px; max-width: 92vw; display: flex; flex-direction: column; gap: 10px; }
+
+  .workspace { flex: 1; display: flex; min-height: 0; }
+  .workspace .main, .workspace .prox-panel { flex: 1; min-width: 0; }
+  .reader-sidebar { width: 42%; border-left: 1px solid var(--border); background: #12151e; display: none; flex-direction: column; min-height: 0; }
+  .reader-sidebar.open { display: flex; }
+  .reader-head { padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .reader-nav { padding: 8px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .reader-body { flex: 1; overflow-y: auto; padding: 14px 16px; font-size: 15px; line-height: 1.7; }
+  .reader-line { display: flex; gap: 10px; padding: 2px 6px; border-radius: 4px; }
+  .reader-line.target { background: rgba(245, 158, 11, 0.22); border-left: 3px solid var(--accent); }
+  .reader-lno { color: var(--muted); font-size: 11px; min-width: 44px; text-align: right; user-select: none; padding-top: 3px; }
+  .occ-card.clickable { cursor: pointer; transition: border-color 0.15s; }
+  .occ-card.clickable:hover { border-color: var(--accent); }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>தமிழ் இலக்கியச் சொல் ஆய்வு | Tamil Corpus Concordance</h1>
+  <div class="stats" id="statsBar">Loading corpus...</div>
+  <div class="export-btns">
+    <a class="btn" href="/api/export?format=csv">Export CSV</a>
+    <a class="btn" href="/api/export?format=json">Export JSON</a>
+  </div>
+</header>
+
+<div class="controls">
+  <button class="btn active" id="modeMost" onclick="setMode('most')">Most Repeated</button>
+  <button class="btn" id="modeLeast" onclick="setMode('least')">Least Repeated</button>
+  <button class="btn" id="modeTagged" onclick="setMode('tagged')">Tagged Only</button>
+  <button class="btn" id="modeProx" onclick="setMode('prox')">Proximity Search</button>
+  <input type="text" id="searchInput" placeholder="Search Tamil or Tanglish (e.g. kugai, marutham)..." oninput="onSearchInput()"><select id="searchModeSelect" onchange="onSearchInput()">
+  <option value="tanglish">Mode: Tanglish</option>
+  <option value="english">Mode: English Concept</option>
+  <option value="tamil">Mode: Tamil Direct</option>
+</select><span id="tamilPreview" style="font-size:12px;color:var(--accent)"></span>
+  <select id="collectionSelect" onchange="onCollectionChange()"><option value="">All Collections</option></select>
+  <select id="bookSelect" onchange="resetAndLoad()"><option value="">All Books</option></select>
+  <select id="catFilter" onchange="resetAndLoad()">
+    <option value="">All Categories</option>
+    <option value="__UNTAGGED__">Untagged Only</option>
+    <option value="Flora">Flora (தாவரம்)</option>
+    <option value="Fauna">Fauna (விலங்கு)</option>
+    <option value="Place">Place (இடம்)</option>
+    <option value="Person/Ruler">Person / Ruler</option>
+    <option value="Culture/Object">Culture / Object</option>
+    <option value="Grammar/Verb">Grammar / Verb</option>
+    <option value="Ignore">Ignore</option>
+  </select>
+  <label style="color:var(--muted);font-size:12px">Min Len <input type="number" id="minLen" value="2" min="1" onchange="resetAndLoad()"></label>
+  <label style="color:var(--muted);font-size:12px">Freq <input type="number" id="minCount" value="1" min="1" onchange="resetAndLoad()">–<input type="number" id="maxCount" placeholder="max" min="1" onchange="resetAndLoad()"></label>
+</div>
+
+<div class="ai-bar" id="aiBar">
+  <span style="color:var(--accent2);font-weight:600">AI Copy-Paste:</span>
+  <button class="btn ai" onclick="copyPageForAI()">Copy Page (100 words) for AI</button>
+  <button class="btn ai" onclick="openImportModal()">Import AI JSON</button>
+  <span id="aiStatus" style="color:var(--muted)"></span>
+</div>
+
+<div class="workspace">
+<div class="main" id="mainSplit">
+  <div class="left">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tamil Word</th><th>Count</th><th>Books</th><th>Tag / Meaning</th></tr></thead>
+        <tbody id="wordRows"></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button class="btn" onclick="prevPage()">← Prev</button>
+      <span id="pageInfo">Page 1</span>
+      <button class="btn" onclick="nextPage()">Next →</button>
+    </div>
+  </div>
+
+  <div class="right" id="detailPane">
+    <p style="color:var(--muted)">Click any word on the left to inspect its book & line references, or click "Copy Page (100 words) for AI" above to classify them with Gemini, Claude, or ChatGPT.</p>
+  </div>
+</div>
+
+<div class="prox-panel" id="proxPanel">
+  <div class="prox-form">
+    <input type="text" id="proxA" placeholder="Group A (comma-separated): கச்சி, காஞ்சி, ஏகம்பம்">
+    <input type="text" id="proxB" placeholder="Group B (comma-separated): குகை, முழை, அளை, பிலம்">
+    <label style="color:var(--muted);font-size:12px">Within ± <input type="number" id="proxWin" value="10" min="0" max="100"> lines</label>
+    <button class="btn ai" onclick="runProximity()">Search Passages</button>
+    <button class="btn" onclick="presetKanchiCave()">Preset: Kanchipuram + Caves</button>
+  </div>
+  <div id="proxStatus" style="font-size:12px;color:var(--muted)"></div>
+  <div id="proxResults" class="occ-list"></div>
+</div>
+
+
+<div class="reader-sidebar" id="readerSidebar">
+  <div class="reader-head">
+    <div>
+      <div id="readerTitle" style="font-weight:700;color:var(--accent);font-size:14px">Book Reader</div>
+      <div id="readerCol" style="font-size:11px;color:var(--muted)"></div>
+    </div>
+    <button class="btn" onclick="closeReader()">✕ Close</button>
+  </div>
+  <div class="reader-nav">
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="btn" onclick="readerPage(-1)">← Prev Page</button>
+      <span id="readerPageInfo">Page 1 / 1</span>
+      <button class="btn" onclick="readerPage(1)">Next Page →</button>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <input type="number" id="jumpLineInput" placeholder="Line #" style="width:76px">
+      <button class="btn" onclick="jumpToLine()">Go</button>
+    </div>
+  </div>
+  <div class="reader-body" id="readerBody"></div>
+</div>
+</div>
+
+<div class="modal" id="importModal">
+  <div class="modal-box">
+    <h3 style="margin:0;font-size:15px">Paste AI JSON Array</h3>
+    <textarea id="importText" rows="10" placeholder='[{"word":"வேங்கை","category":"Flora","notes":"Indian kino tree"}]'></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" onclick="closeImportModal()">Cancel</button>
+      <button class="btn ai" onclick="submitImport()">Import Tags</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let state = { mode: 'most', offset: 0, limit: 100, selectedWord: '', books: [], currentWords: [] };
+let timer = null;
+
+let tanglishOn = true;
+function toggleTanglish() {
+  tanglishOn = !tanglishOn;
+  const b = document.getElementById('tanglishBtn');
+  b.textContent = tanglishOn ? 'Tanglish: ON' : 'Tanglish: OFF';
+  b.classList.toggle('active', tanglishOn);
+  onSearchInput();
+}
+
+function toTamil(input) {
+  if (!tanglishOn || !input) return input;
+  if (/[஀-௿]/.test(input)) return input;
+  return input.split(',').map(part => translitWord(part.trim())).join(', ');
+}
+
+function translitWord(s) {
+  if (!s) return '';
+  const vowels = [
+    ['aa','ஆ','ா'],['A','ஆ','ா'],['ee','ஈ','ீ'],['ii','ஈ','ீ'],['I','ஈ','ீ'],
+    ['oo','ஊ','ூ'],['uu','ஊ','ூ'],['U','ஊ','ூ'],['ae','ஏ','ே'],['E','ஏ','ே'],
+    ['ai','ஐ','ை'],['oa','ஓ','ோ'],['O','ஓ','ோ'],['au','ஔ','ௌ'],['ow','ஔ','ௌ'],
+    ['a','அ',''],['i','இ','ி'],['u','உ','ு'],['e','எ','ெ'],['o','ஒ','ொ']
+  ];
+  const cons = [
+    ['ksh','க்ஷ'],['nch','ஞ்ச'],['nth','ந்த'],['ndh','ந்த'],['ng','ங'],['nj','ஞ'],
+    ['th','த'],['dh','த'],['ch','ச'],['sh','ஷ'],['zh','ழ'],
+    ['k','க'],['g','க'],['c','ச'],['s','ச'],['j','ஜ'],['t','ட'],['d','ட'],
+    ['N','ண'],['n','ந'],['p','ப'],['b','ப'],['m','ம'],['y','ய'],
+    ['r','ர'],['R','ற'],['l','ல'],['L','ள'],['v','வ'],['w','வ'],['h','ஹ']
+  ];
+  let out = '', i = 0;
+  while (i < s.length) {
+    let matchedC = null;
+    for (const [k, v] of cons) {
+      if (s.startsWith(k, i)) { matchedC = [k, v]; break; }
+    }
+    if (matchedC) {
+      i += matchedC[0].length;
+      let cBase = matchedC[1];
+      if (cBase === 'ந' && out.length > 0) cBase = 'ன';
+      let matchedV = null;
+      for (const v of vowels) {
+        if (s.startsWith(v[0], i)) { matchedV = v; break; }
+      }
+      if (matchedV) {
+        out += cBase + matchedV[2];
+        i += matchedV[0].length;
+      } else {
+        out += (cBase.length > 1 ? cBase[0] + '்' + cBase.slice(1) + '்' : cBase + '்');
+      }
+      continue;
+    }
+    let matchedV = null;
+    for (const v of vowels) {
+      if (s.startsWith(v[0], i)) { matchedV = v; break; }
+    }
+    if (matchedV) {
+      out += matchedV[1];
+      i += matchedV[0].length;
+      continue;
+    }
+    out += s[i++];
+  }
+  return out;
+}
+
+function onSearchInput() {
+  const sm = document.getElementById('searchModeSelect').value;
+  tanglishOn = (sm === 'tanglish');
+  const raw = document.getElementById('searchInput').value.trim();
+  const ta = tanglishOn ? toTamil(raw) : raw;
+  document.getElementById('tamilPreview').textContent = (tanglishOn && raw && ta !== raw) ? '→ ' + ta : '';
+  debouncedLoad();
+}
+
+const CATEGORIES = ["Flora", "Fauna", "Place", "Person/Ruler", "Culture/Object", "Grammar/Verb", "Ignore"];
+
+async function init() {
+  const res = await fetch('/api/meta');
+  const data = await res.json();
+  state.books = data.books;
+  document.getElementById('statsBar').innerHTML =
+    `<span>Books: <b>${data.books.length}</b></span>` +
+    `<span>Total Words: <b>${data.total_words.toLocaleString()}</b></span>` +
+    `<span>Unique Words: <b>${data.unique_words.toLocaleString()}</b></span>`;
+  const colSel = document.getElementById('collectionSelect');
+  data.collections.forEach(c => {
+    const o = document.createElement('option'); o.value = c; o.textContent = c; colSel.appendChild(o);
+  });
+  populateBooks('');
+  loadWords();
+}
+
+function populateBooks(col) {
+  const bSel = document.getElementById('bookSelect');
+  bSel.innerHTML = '<option value="">All Books</option>';
+  state.books.filter(b => !col || b.collection === col).forEach(b => {
+    const o = document.createElement('option'); o.value = b.id; o.textContent = b.title; bSel.appendChild(o);
+  });
+}
+
+function onCollectionChange() { populateBooks(document.getElementById('collectionSelect').value); resetAndLoad(); }
+function setMode(m) {
+  state.mode = m; state.offset = 0;
+  ['modeMost', 'modeLeast', 'modeTagged', 'modeProx'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const map = { most: 'modeMost', least: 'modeLeast', tagged: 'modeTagged', prox: 'modeProx' };
+  document.getElementById(map[m]).classList.add('active');
+  const isProx = m === 'prox';
+  document.getElementById('mainSplit').style.display = isProx ? 'none' : 'grid';
+  document.getElementById('aiBar').style.display = isProx ? 'none' : 'flex';
+  document.getElementById('proxPanel').style.display = isProx ? 'flex' : 'none';
+  if (!isProx) loadWords();
+}
+function resetAndLoad() { state.offset = 0; if (state.mode !== 'prox') loadWords(); }
+function debouncedLoad() { clearTimeout(timer); timer = setTimeout(resetAndLoad, 250); }
+function prevPage() { if (state.offset >= state.limit) { state.offset -= state.limit; loadWords(); } }
+function nextPage() { state.offset += state.limit; loadWords(); }
+
+async function loadWords() {
+  const p = new URLSearchParams({
+    mode: state.mode === 'tagged' ? 'most' : state.mode,
+    search_mode: document.getElementById('searchModeSelect').value,
+    q: document.getElementById('searchModeSelect').value === 'tanglish' ? toTamil(document.getElementById('searchInput').value.trim()) : document.getElementById('searchInput').value.trim(),
+    collection: document.getElementById('collectionSelect').value,
+    book_id: document.getElementById('bookSelect').value,
+    category: state.mode === 'tagged' ? '__ANY_TAG__' : document.getElementById('catFilter').value,
+    min_len: document.getElementById('minLen').value,
+    min_count: document.getElementById('minCount').value,
+    max_count: document.getElementById('maxCount').value,
+    limit: state.limit, offset: state.offset
+  });
+  const res = await fetch('/api/words?' + p.toString());
+  const data = await res.json();
+  state.currentWords = data.words;
+  const tbody = document.getElementById('wordRows');
+  tbody.innerHTML = '';
+  data.words.forEach(w => {
+    const tr = document.createElement('tr');
+    if (w.word === state.selectedWord) tr.classList.add('selected');
+    tr.onclick = () => selectWord(w.word, tr);
+    const badge = w.category ? `<span class="badge">${w.category}</span>` : '';
+    const note = w.notes ? ` <span style="color:var(--muted);font-size:11px">${w.notes}</span>` : '';
+    tr.innerHTML = `<td><b>${w.word}</b></td><td>${w.total_count}</td><td>${w.book_count}</td><td>${badge}${note}</td>`;
+    tbody.appendChild(tr);
+  });
+  if (data.matched_terms && data.matched_terms.length) { document.getElementById('tamilPreview').textContent = '→ ' + data.matched_terms.join(', '); }
+  const page = Math.floor(state.offset / state.limit) + 1;
+  document.getElementById('pageInfo').textContent = `Page ${page} (${data.words.length} shown)`;
+}
+
+async function selectWord(word, rowEl) {
+  state.selectedWord = word;
+  document.querySelectorAll('#wordRows tr').forEach(r => r.classList.remove('selected'));
+  if (rowEl) rowEl.classList.add('selected');
+  const p = new URLSearchParams({
+    word, collection: document.getElementById('collectionSelect').value, book_id: document.getElementById('bookSelect').value
+  });
+  const res = await fetch('/api/concordance?' + p.toString());
+  const data = await res.json();
+  const pane = document.getElementById('detailPane');
+  const tagBtns = CATEGORIES.map(c =>
+    `<button class="tag-btn ${data.category === c ? 'selected' : ''}" onclick="saveTag('${c}')">${c}</button>`
+  ).join('') + `<button class="tag-btn" onclick="saveTag('')">Clear</button>`;
+  const cards = data.occurrences.map(o => {
+    const highlighted = o.line_text.split(word).join(`<mark>${word}</mark>`);
+    return `<div class="occ-card clickable" onclick="openReader(${o.book_id}, ${o.line_num})" title="Click to open book at Line ${o.line_num}"><div class="occ-meta">${o.collection} / ${o.book_title} — Line ${o.line_num} <span style="float:right;color:var(--accent)">Open Book →</span></div><div class="occ-line">${highlighted}</div></div>`;
+  }).join('');
+  pane.innerHTML = `
+    <div class="word-header">
+      <div>
+        <h2 class="word-title">${word}</h2>
+        <div class="tag-bar">${tagBtns}</div>
+        <div class="notes-row">
+          <input type="text" id="noteInput" value="${(data.notes || '').replace(/"/g, '&quot;')}" placeholder="Optional Tamil/English note for website...">
+          <button class="btn" onclick="saveTag('${data.category || ''}')">Save Note</button>
+        </div>
+      </div>
+      <div style="color:var(--muted);font-size:13px;">Showing ${data.occurrences.length} references</div>
+    </div>
+    <div class="occ-list">${cards}</div>`;
+}
+
+async function saveTag(category) {
+  const notes = document.getElementById('noteInput')?.value || '';
+  await fetch('/api/tag', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ word: state.selectedWord, category, notes })
+  });
+  loadWords();
+  selectWord(state.selectedWord);
+}
+
+function presetKanchiCave() {
+  document.getElementById('proxA').value = 'கச்சி, காஞ்சி, ஏகம்பம்';
+  document.getElementById('proxB').value = 'குகை, முழை, அளை, பிலம், பொந்து';
+  document.getElementById('proxWin').value = '10';
+  runProximity();
+}
+
+async function runProximity() {
+  const a = toTamil(document.getElementById('proxA').value);
+  const b = toTamil(document.getElementById('proxB').value);
+  const win = document.getElementById('proxWin').value;
+  document.getElementById('proxStatus').textContent = 'Searching across 66 books...';
+  const p = new URLSearchParams({
+    group_a: a, group_b: b, window: win,
+    collection: document.getElementById('collectionSelect').value,
+    book_id: document.getElementById('bookSelect').value
+  });
+  const res = await fetch('/api/proximity?' + p.toString());
+  const data = await res.json();
+  if (data.error) { document.getElementById('proxStatus').textContent = data.error; return; }
+  document.getElementById('proxStatus').textContent = `Found ${data.matches.length} passage matches (Group A lines: ${data.count_a}, Group B lines: ${data.count_b}).`;
+  const termsA = data.terms_a || a.split(',').map(s => s.trim()).filter(Boolean);
+  const termsB = data.terms_b || b.split(',').map(s => s.trim()).filter(Boolean);
+  document.getElementById('proxResults').innerHTML = data.matches.map(m => {
+    const body = m.lines.map(l => {
+      let txt = l.line_text;
+      termsA.forEach(t => { txt = txt.split(t).join(`<mark>${t}</mark>`); });
+      termsB.forEach(t => { txt = txt.split(t).join(`<mark class="b">${t}</mark>`); });
+      return `<div><span style="color:var(--muted);font-size:12px">L${l.line_num}:</span> ${txt}</div>`;
+    }).join('');
+    return `<div class="occ-card clickable" onclick="openReader(${m.book_id}, ${m.line_a})" title="Click to open book at Line ${m.line_a}"><div class="occ-meta">${m.collection} / ${m.book_title} — L${m.line_a} ↔ L${m.line_b} (Δ ${m.distance} lines) <span style="float:right;color:var(--accent)">Open Book →</span></div><div class="occ-line">${body}</div></div>`;
+  }).join('') || '<p style="color:var(--muted)">No matching passages within that line window. Try increasing ± lines or broadening terms.</p>';
+}
+
+async function copyPageForAI() {
+  const words = state.currentWords.filter(w => !w.category).map(w => w.word);
+  if (!words.length) { document.getElementById('aiStatus').textContent = 'No untagged words on this page.'; return; }
+  const res = await fetch('/api/copy-prompt', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ words })
+  });
+  const data = await res.json();
+  await navigator.clipboard.writeText(data.prompt);
+  document.getElementById('aiStatus').textContent = `Copied ${words.length} words + sample lines! Paste into Gemini, Claude, or ChatGPT.`;
+}
+
+function openImportModal() { document.getElementById('importModal').classList.add('open'); }
+function closeImportModal() { document.getElementById('importModal').classList.remove('open'); }
+
+async function submitImport() {
+  try {
+    const raw = document.getElementById('importText').value.trim();
+    const match = raw.match(/\[[\s\S]*\]/);
+    const items = JSON.parse(match ? match[0] : raw);
+    const res = await fetch('/api/import-tags', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items })
+    });
+    const data = await res.json();
+    closeImportModal();
+    document.getElementById('importText').value = '';
+    document.getElementById('aiStatus').textContent = `Imported ${data.imported} AI tags!`;
+    loadWords();
+  } catch (e) {
+    alert('Invalid JSON array: ' + e.message);
+  }
+}
+
+
+let readerState = { bookId: 0, page: 1, totalPages: 1, targetLine: 0 };
+
+async function openReader(bookId, lineNum = 0, page = 1) {
+  readerState.bookId = bookId;
+  readerState.targetLine = lineNum;
+  const p = new URLSearchParams({ book_id: bookId, line: lineNum, page });
+  const res = await fetch('/api/book?' + p.toString());
+  const data = await res.json();
+  if (data.error) { alert(data.error); return; }
+  readerState.page = data.page;
+  readerState.totalPages = data.total_pages;
+  document.getElementById('readerSidebar').classList.add('open');
+  document.getElementById('readerTitle').textContent = data.title;
+  document.getElementById('readerCol').textContent = `${data.collection} (${data.total_lines.toLocaleString()} lines)`;
+  document.getElementById('readerPageInfo').textContent = `Page ${data.page} / ${data.total_pages}`;
+  const body = document.getElementById('readerBody');
+  body.innerHTML = data.lines.map(l => {
+    const isTarget = l.line_num === data.target_line;
+    const esc = l.text.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    return `<div class="reader-line ${isTarget ? 'target' : ''}" id="rline-${l.line_num}"><span class="reader-lno">${l.line_num}</span><span>${esc || '&nbsp;'}</span></div>`;
+  }).join('');
+  if (data.target_line) {
+    const el = document.getElementById('rline-' + data.target_line);
+    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } else {
+    body.scrollTop = 0;
+  }
+}
+
+function readerPage(delta) {
+  const next = readerState.page + delta;
+  if (next >= 1 && next <= readerState.totalPages) {
+    openReader(readerState.bookId, 0, next);
+  }
+}
+
+function jumpToLine() {
+  const ln = parseInt(document.getElementById('jumpLineInput').value, 10);
+  if (ln > 0 && readerState.bookId) openReader(readerState.bookId, ln, 1);
+}
+
+function closeReader() {
+  document.getElementById('readerSidebar').classList.remove('open');
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.pyc
+.wrangler/
+.dev.vars
+node_modules/
+*.db-wal
+*.db-shm
+
+# Large binary/working directories
+local_admin/corpus.db
+local_admin/backups/
+raw_pdfs/
+Claude outputs/
+noorpa-glass-redesign-pack/

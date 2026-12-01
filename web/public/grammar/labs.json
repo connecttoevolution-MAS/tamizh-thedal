@@ -1,0 +1,791 @@
+{
+ "_note": "Static lab data for Noorpa. Every entry is authored offline and should be checked against the sutras before publishing.",
+ "stops": [
+  {
+   "land": "Payiram",
+   "nanOnly": "பொதுப் பாயிரம்",
+   "ply1Nan": [
+    1,
+    2,
+    3,
+    12,
+    13,
+    26,
+    36,
+    40
+   ]
+  },
+  {
+   "land": "Payiram",
+   "nanOnly": "சிறப்புப் பாயிரம்",
+   "ply1Nan": [
+    47,
+    50,
+    54,
+    55
+   ]
+  },
+  {
+   "land": "Ezhuthadhikaram",
+   "iyal": "நூல் மரபு",
+   "nan": "எழுத்தியல்",
+   "lab": "pulse",
+   "ply1": [
+    1,
+    3,
+    7,
+    19
+   ],
+   "ply1Nan": [
+    89
+   ]
+  },
+  {
+   "land": "Ezhuthadhikaram",
+   "iyal": "மொழி மரபு",
+   "ply1": [
+    10,
+    26,
+    45
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Ezhuthadhikaram",
+   "iyal": "பிறப்பியல்",
+   "lab": "mouth",
+   "ply1": [
+    1,
+    7,
+    15
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Ezhuthadhikaram",
+   "nanOnly": "பதவியல்",
+   "ply1Nan": [
+    128,
+    134
+   ]
+  },
+  {
+   "land": "Ezhuthadhikaram",
+   "iyal": "புணரியல்",
+   "lab": "collide",
+   "ply1": [
+    1,
+    37
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Ezhuthadhikaram",
+   "iyal": "தொகை மரபு",
+   "ply1": [
+    1
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Ezhuthadhikaram",
+   "iyal": "உருபியல்",
+   "nan": "உருபு புணரியல்",
+   "ply1": [
+    25
+   ],
+   "ply1Nan": [
+    241
+   ]
+  },
+  {
+   "land": "Ezhuthadhikaram",
+   "iyal": "உயிர் மயங்கியல்",
+   "nan": "உயிரீற்றுப் புணரியல்",
+   "ply1": [],
+   "ply1Nan": [
+    151,
+    153,
+    200
+   ]
+  },
+  {
+   "land": "Ezhuthadhikaram",
+   "iyal": "புள்ளி மயங்கியல்",
+   "nan": "மெய்யீற்றுப் புணரியல்",
+   "ply1": [
+    26
+   ],
+   "ply1Nan": [
+    204
+   ]
+  },
+  {
+   "land": "Ezhuthadhikaram",
+   "iyal": "குற்றியலுகரப் புணரியல்",
+   "ply1": [
+    1,
+    20
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Solladhikaram",
+   "iyal": "கிளவியாக்கம்",
+   "ply1": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Solladhikaram",
+   "iyal": "வேற்றுமையியல்",
+   "lab": "orbit",
+   "ply1": [
+    1,
+    2,
+    10,
+    14
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Solladhikaram",
+   "iyal": "வேற்றுமை மயங்கியல்",
+   "ply1": [
+    27
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Solladhikaram",
+   "iyal": "விளி மரபு",
+   "ply1": [
+    1
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Solladhikaram",
+   "iyal": "பெயரியல்",
+   "nan": "பெயரியல்",
+   "ply1": [
+    1,
+    4
+   ],
+   "ply1Nan": [
+    266
+   ]
+  },
+  {
+   "land": "Solladhikaram",
+   "iyal": "வினையியல்",
+   "nan": "வினையியல்",
+   "ply1": [
+    2
+   ],
+   "ply1Nan": [
+    320,
+    340,
+    342
+   ]
+  },
+  {
+   "land": "Solladhikaram",
+   "iyal": "இடையியல்",
+   "nan": "இடையியல்",
+   "ply1": [
+    1,
+    20
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Solladhikaram",
+   "iyal": "உரியியல்",
+   "nan": "உரியியல்",
+   "ply1": [
+    3,
+    8
+   ],
+   "ply1Nan": [
+    456
+   ]
+  },
+  {
+   "land": "Solladhikaram",
+   "iyal": "எச்சவியல்",
+   "nan": "பொதுவியல்",
+   "ply1": [
+    1,
+    16
+   ],
+   "ply1Nan": [
+    362,
+    396
+   ]
+  },
+  {
+   "land": "Poruladhikaram",
+   "iyal": "அகத்திணையியல்",
+   "lab": "tinai",
+   "ply1": [
+    1,
+    2,
+    3,
+    5,
+    16
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Poruladhikaram",
+   "iyal": "புறத்திணையியல்",
+   "ply1": [
+    1,
+    6,
+    8
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Poruladhikaram",
+   "iyal": "களவியல்",
+   "ply1": [
+    1,
+    31,
+    40
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Poruladhikaram",
+   "iyal": "கற்பியல்",
+   "ply1": [
+    1
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Poruladhikaram",
+   "iyal": "பொருளியல்",
+   "ply1": [
+    27
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Poruladhikaram",
+   "iyal": "மெய்ப்பாட்டியல்",
+   "ply1": [
+    3
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Poruladhikaram",
+   "iyal": "உவமயியல்",
+   "ply1": [
+    1
+   ],
+   "ply1Nan": []
+  },
+  {
+   "land": "Poruladhikaram",
+   "iyal": "செய்யுளியல்",
+   "ply1": [
+    77,
+    78,
+    88,
+    89,
+    101
+   ],
+   "ply1Nan": [],
+   "lab": "loom"
+  },
+  {
+   "land": "Poruladhikaram",
+   "iyal": "மரபியல்",
+   "ply1": [
+    1,
+    32,
+    33
+   ],
+   "ply1Nan": []
+  }
+ ],
+ "collidePairs": [
+  {
+   "parts": [
+    "வாழை",
+    "மரம்"
+   ],
+   "result": "வாழைமரம்"
+  },
+  {
+   "parts": [
+    "பூ",
+    "கொடி"
+   ],
+   "result": "பூங்கொடி"
+  },
+  {
+   "parts": [
+    "பொன்",
+    "குடம்"
+   ],
+   "result": "பொற்குடம்"
+  },
+  {
+   "parts": [
+    "மரம்",
+    "வேர்"
+   ],
+   "result": "மரவேர்"
+  },
+  {
+   "parts": [
+    "மணி",
+    "அழகு"
+   ],
+   "result": "மணியழகு"
+  },
+  {
+   "parts": [
+    "பூ",
+    "அழகு"
+   ],
+   "result": "பூவழகு"
+  },
+  {
+   "parts": [
+    "நாடு",
+    "யாது"
+   ],
+   "result": "நாடியாது"
+  },
+  {
+   "parts": [
+    "கல்",
+    "தீது"
+   ],
+   "result": "கஃறீது"
+  }
+ ],
+ "pulseWords": [
+  "படம்",
+  "பாடம்",
+  "காடு",
+  "பசு",
+  "அஃது",
+  "தமிழ்"
+ ],
+ "cases": [
+  {
+   "n": 1,
+   "name": "எழுவாய்",
+   "suffix": "—",
+   "form": "மரம்",
+   "ta": "மரம் நிற்கிறது.",
+   "en": "The tree stands. It is the doer."
+  },
+  {
+   "n": 2,
+   "name": "ஐ",
+   "suffix": "ஐ",
+   "form": "மரத்தை",
+   "ta": "மரத்தை வெட்டினான்.",
+   "en": "He cut the tree. It is acted on."
+  },
+  {
+   "n": 3,
+   "name": "ஒடு · ஆல்",
+   "suffix": "ஆல்",
+   "form": "மரத்தால்",
+   "ta": "மரத்தால் படகு செய்தான்.",
+   "en": "He built a boat with the wood. It is the means."
+  },
+  {
+   "n": 4,
+   "name": "கு",
+   "suffix": "கு",
+   "form": "மரத்துக்கு",
+   "ta": "மரத்துக்கு நீர் ஊற்றினான்.",
+   "en": "He poured water for the tree. It receives."
+  },
+  {
+   "n": 5,
+   "name": "இன்",
+   "suffix": "இன்",
+   "form": "மரத்தின்",
+   "ta": "மரத்தின் வீழ்ந்தது கனி.",
+   "en": "A fruit fell from the tree. It is the source."
+  },
+  {
+   "n": 6,
+   "name": "அது",
+   "suffix": "அது",
+   "form": "மரத்தினது",
+   "ta": "மரத்தினது கிளை.",
+   "en": "The tree's branch. It owns."
+  },
+  {
+   "n": 7,
+   "name": "கண்",
+   "suffix": "கண்",
+   "form": "மரத்தின்கண்",
+   "ta": "மரத்தின்கண் பறவை இருந்தது.",
+   "en": "A bird sat on the tree. It is the place."
+  },
+  {
+   "n": 8,
+   "name": "விளி",
+   "suffix": "ஏ",
+   "form": "மரமே!",
+   "ta": "மரமே! கேள்.",
+   "en": "O tree, listen! It is called to."
+  }
+ ],
+ "hours": [
+  {
+   "id": "vaikarai",
+   "ta": "வைகறை",
+   "en": "Dawn",
+   "sky": [
+    "#F5C9A0",
+    "#FBE6C8"
+   ]
+  },
+  {
+   "id": "kaalai",
+   "ta": "காலை",
+   "en": "Morning",
+   "sky": [
+    "#BFE3F2",
+    "#EAF6FA"
+   ]
+  },
+  {
+   "id": "nanpakal",
+   "ta": "நண்பகல்",
+   "en": "Midday",
+   "sky": [
+    "#F7DF8C",
+    "#FDF3C9"
+   ]
+  },
+  {
+   "id": "erpadu",
+   "ta": "எற்பாடு",
+   "en": "Sunset",
+   "sky": [
+    "#E98B4A",
+    "#F6C68A"
+   ]
+  },
+  {
+   "id": "maalai",
+   "ta": "மாலை",
+   "en": "Evening",
+   "sky": [
+    "#6A4F8F",
+    "#C08FA8"
+   ]
+  },
+  {
+   "id": "yaamam",
+   "ta": "யாமம்",
+   "en": "Midnight",
+   "sky": [
+    "#141A33",
+    "#2B3560"
+   ]
+  }
+ ],
+ "seasons": [
+  {
+   "id": "kaar",
+   "ta": "கார்",
+   "en": "Rains"
+  },
+  {
+   "id": "koothir",
+   "ta": "கூதிர்",
+   "en": "Cold season"
+  },
+  {
+   "id": "munpani",
+   "ta": "முன்பனி",
+   "en": "Early dew"
+  },
+  {
+   "id": "pinpani",
+   "ta": "பின்பனி",
+   "en": "Late dew"
+  },
+  {
+   "id": "ilavenil",
+   "ta": "இளவேனில்",
+   "en": "Early summer"
+  },
+  {
+   "id": "muthuvenil",
+   "ta": "முதுவேனில்",
+   "en": "High summer"
+  }
+ ],
+ "tinai": [
+  {
+   "id": "kurinji",
+   "ta": "குறிஞ்சி",
+   "land_ta": "மலை",
+   "land_en": "Mountain",
+   "hour": "yaamam",
+   "seasons": [
+    "koothir",
+    "munpani"
+   ],
+   "uri_ta": "புணர்தல்",
+   "uri_en": "Union",
+   "color": "#6A4FA3",
+   "karu": {
+    "தெய்வம்": "சேயோன்",
+    "பூ": "குறிஞ்சி, காந்தள்",
+    "விலங்கு": "புலி, யானை",
+    "பறவை": "மயில், கிளி",
+    "மரம்": "வேங்கை"
+   }
+  },
+  {
+   "id": "mullai",
+   "ta": "முல்லை",
+   "land_ta": "காடு",
+   "land_en": "Forest and pasture",
+   "hour": "maalai",
+   "seasons": [
+    "kaar"
+   ],
+   "uri_ta": "இருத்தல்",
+   "uri_en": "Patient waiting",
+   "color": "#2F6B4F",
+   "karu": {
+    "தெய்வம்": "மாயோன்",
+    "பூ": "முல்லை",
+    "விலங்கு": "மான், முயல்",
+    "பறவை": "காட்டுக்கோழி",
+    "மரம்": "கொன்றை, காயா"
+   }
+  },
+  {
+   "id": "marutham",
+   "ta": "மருதம்",
+   "land_ta": "வயல்",
+   "land_en": "Farmland",
+   "hour": "vaikarai",
+   "seasons": [
+    "kaar",
+    "koothir",
+    "munpani",
+    "pinpani",
+    "ilavenil",
+    "muthuvenil"
+   ],
+   "uri_ta": "ஊடல்",
+   "uri_en": "Quarrel and sulking",
+   "color": "#7FA63A",
+   "karu": {
+    "தெய்வம்": "வேந்தன்",
+    "பூ": "தாமரை, கழுநீர்",
+    "விலங்கு": "எருமை, நீர்நாய்",
+    "பறவை": "நாரை, அன்னம்",
+    "மரம்": "மருதம், காஞ்சி"
+   }
+  },
+  {
+   "id": "neythal",
+   "ta": "நெய்தல்",
+   "land_ta": "கடற்கரை",
+   "land_en": "Seashore",
+   "hour": "erpadu",
+   "seasons": [
+    "kaar",
+    "koothir",
+    "munpani",
+    "pinpani",
+    "ilavenil",
+    "muthuvenil"
+   ],
+   "uri_ta": "இரங்கல்",
+   "uri_en": "Pining",
+   "color": "#2C6FA8",
+   "karu": {
+    "தெய்வம்": "வருணன்",
+    "பூ": "நெய்தல், தாழை",
+    "விலங்கு": "சுறா",
+    "பறவை": "கடற்காகம்",
+    "மரம்": "புன்னை, ஞாழல்"
+   }
+  },
+  {
+   "id": "paalai",
+   "ta": "பாலை",
+   "land_ta": "சுரம்",
+   "land_en": "Parched wasteland",
+   "hour": "nanpakal",
+   "seasons": [
+    "ilavenil",
+    "muthuvenil",
+    "pinpani"
+   ],
+   "uri_ta": "பிரிதல்",
+   "uri_en": "Separation",
+   "color": "#C4772E",
+   "karu": {
+    "தெய்வம்": "கொற்றவை",
+    "பூ": "குரவம், மரா",
+    "விலங்கு": "செந்நாய்",
+    "பறவை": "பருந்து, கழுகு",
+    "மரம்": "ஓமை, இருப்பை"
+   }
+  }
+ ],
+ "tinaiNote_ta": "நிலமும் பொழுதும் உரிப்பொருளும் தொல்காப்பிய அகத்திணையியலின்படி. கருப்பொருள் பட்டியல் உரையாசிரியர் மரபின்படி; பாலைக்குத் தொல்காப்பியம் தனி நிலமோ தெய்வமோ கூறவில்லை.",
+ "tinaiNote_en": "Land, time and mood follow Tolkappiyam's Akathinaiyiyal. The lists of native things follow the commentators; Tolkappiyam itself gives paalai no land or deity of its own.",
+ "mouth": [
+  {
+   "letters": [
+    "அ",
+    "ஆ"
+   ],
+   "pose": "open",
+   "ta": "வாயைத் திறத்தலால் (அங்காத்தல்) பிறக்கும்.",
+   "en": "Made simply by opening the mouth."
+  },
+  {
+   "letters": [
+    "இ",
+    "ஈ",
+    "எ",
+    "ஏ",
+    "ஐ"
+   ],
+   "pose": "front",
+   "ta": "வாய் திறந்து, அடிநாவின் விளிம்பு மேல்வாய்ப் பல்லைத் தொடப் பிறக்கும்.",
+   "en": "Mouth open, with the edges of the tongue's base touching the upper back teeth."
+  },
+  {
+   "letters": [
+    "உ",
+    "ஊ",
+    "ஒ",
+    "ஓ",
+    "ஔ"
+   ],
+   "pose": "round",
+   "ta": "இதழ் குவிந்து பிறக்கும்.",
+   "en": "Made with the lips rounded."
+  },
+  {
+   "letters": [
+    "க",
+    "ங"
+   ],
+   "pose": "back",
+   "ta": "முதல் நா முதல் அண்ணத்தைத் தொடப் பிறக்கும்.",
+   "en": "The back of the tongue meets the back of the palate."
+  },
+  {
+   "letters": [
+    "ச",
+    "ஞ"
+   ],
+   "pose": "mid",
+   "ta": "இடை நா இடை அண்ணத்தைத் தொடப் பிறக்கும்.",
+   "en": "The middle of the tongue meets the middle of the palate."
+  },
+  {
+   "letters": [
+    "ட",
+    "ண"
+   ],
+   "pose": "retro",
+   "ta": "நுனி நா நுனி அண்ணத்தைத் தொடப் பிறக்கும்.",
+   "en": "The tip of the tongue meets the front of the palate."
+  },
+  {
+   "letters": [
+    "த",
+    "ந"
+   ],
+   "pose": "dental",
+   "ta": "மேற்பல்லின் அடியில் நுனி நா பரந்து ஒற்றப் பிறக்கும்.",
+   "en": "The tongue tip spreads and presses at the base of the upper teeth."
+  },
+  {
+   "letters": [
+    "ற",
+    "ன"
+   ],
+   "pose": "alveolar",
+   "ta": "நுனி நா மேல்நோக்கி வளைந்து அண்ணத்தை ஒற்றப் பிறக்கும்.",
+   "en": "The tongue tip curls up and presses the palate."
+  },
+  {
+   "letters": [
+    "ர",
+    "ழ"
+   ],
+   "pose": "rub",
+   "ta": "நுனி நா மேல்நோக்கி வளைந்து அண்ணத்தை வருடப் பிறக்கும்.",
+   "en": "The tongue tip curls up and strokes the palate."
+  },
+  {
+   "letters": [
+    "ல",
+    "ள"
+   ],
+   "pose": "lateral",
+   "ta": "நா விளிம்பு தடித்து மேற்பல் அடியைப் பொருந்த: ஒற்ற லகரம், வருட ளகரம்.",
+   "en": "The swollen edge of the tongue at the base of the upper teeth: pressing gives ல, stroking gives ள."
+  },
+  {
+   "letters": [
+    "ப",
+    "ம"
+   ],
+   "pose": "lips",
+   "ta": "இரு இதழும் பொருந்தப் பிறக்கும்.",
+   "en": "The two lips meet."
+  },
+  {
+   "letters": [
+    "வ"
+   ],
+   "pose": "labiodental",
+   "ta": "மேற்பல் கீழிதழைப் பொருந்தப் பிறக்கும்.",
+   "en": "The upper teeth meet the lower lip."
+  },
+  {
+   "letters": [
+    "ய"
+   ],
+   "pose": "palatal",
+   "ta": "அண்ணத்தைச் சேர்ந்த மிடற்று வளியால் பிறக்கும்.",
+   "en": "Made by breath from the throat reaching the palate."
+  }
+ ],
+ "ply1Note": "Hand-picked route for ply 1. A stop with an empty list falls back to its first sutra that has a joinable example.",
+ "loomLines": [
+  {
+   "label": "குறள் 1",
+   "text": "அகர முதல எழுத்தெல்லாம் ஆதி\nபகவன் முதற்றே உலகு"
+  },
+  {
+   "label": "குறள் 391",
+   "text": "கற்க கசடறக் கற்பவை கற்றபின்\nநிற்க அதற்குத் தக"
+  }
+ ]
+}

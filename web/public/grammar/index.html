@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ta" data-theme="iravu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>நூற்பா · Noorpa | Tamizh Thedal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&family=Anek+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/grammar/noorpa.css">
+</head>
+<body>
+  <div class="tt-shell">
+    <header class="tt-topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <a class="tt-pill g" href="/" style="min-height:36px;padding:4px 12px;font-size:12px;" title="Tamizh Thedal Hub">← முகப்பு</a>
+        <button class="tt-brand" id="brandHomeBtn" style="background:none;border:none;padding:0;" title="Noorpa Home"><span class="tt-brand-dot"></span><span>நூற்பா</span></button>
+      </div>
+      <nav class="tt-nav g desktop-only" id="modeSeg" aria-label="Primary">
+        <button class="active" data-mode="path">கற்க <span class="sub">Learn</span></button>
+        <button data-mode="labs">ஆய்வகம் <span class="sub">Labs</span></button>
+        <button data-mode="scholar">சுவடி <span class="sub">Library</span></button>
+      </nav>
+      <div class="tt-controls">
+        <div class="tt-depth g" title="ஆழம் · Depth">
+          <span>ஆழம்</span>
+          <span class="tt-depth-bars" id="plyBars">
+            <button data-ply="1" aria-label="Ply 1"></button>
+            <button data-ply="2" aria-label="Ply 2"></button>
+            <button data-ply="3" aria-label="Ply 3"></button>
+            <button data-ply="4" aria-label="Ply 4"></button>
+          </span>
+          <span id="plyLabel">1/4</span>
+        </div>
+        <button class="tt-pill g" id="langBtn">த / En</button>
+        <button class="tt-pill g" id="soundBtn" aria-label="Sound">♪</button>
+        <button class="tt-pill g" id="ttThemeBtn">பகல்</button>
+      </div>
+    </header>
+
+    <!-- 1. HOME -->
+    <section id="launchScreen" style="display:none;flex:1;flex-direction:column;justify-content:space-between;gap:24px;">
+      <div class="home-grid">
+        <div class="home-copy">
+          <div class="home-eyebrow">தொல்காப்பியம் · நன்னூல்</div>
+          <h1 class="home-title">நீங்கள் ஏற்கனவே அறிந்த இலக்கணம்</h1>
+          <p class="home-sub" id="launchSub">The grammar you already speak, shown in motion. Tap the two words and watch what your tongue has always done.</p>
+          <div class="home-toy">
+            <button class="toy-tile g" id="tileA">பூ</button>
+            <span class="toy-spark" id="launchSpark">ங்</span>
+            <button class="toy-tile g" id="tileB">கொடி</button>
+            <span style="font-size:24px;color:var(--muted)" aria-hidden="true">→</span>
+            <span class="toy-result" id="launchResult">பூங்கொடி</span>
+          </div>
+          <div class="home-cta">
+            <button class="btn-nool" id="beginBtn">தொடங்கு · Begin</button>
+            <span class="legend">கணக்கு வேண்டாம் · no sign-up</span>
+          </div>
+        </div>
+        <div class="home-visual">
+          <svg class="kolam-svg" viewBox="0 0 420 420" role="img" aria-label="கோலம்">
+            <circle cx="210" cy="122" r="62" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/>
+            <circle cx="298" cy="210" r="62" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/>
+            <circle cx="210" cy="298" r="62" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/>
+            <circle cx="122" cy="210" r="62" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/>
+            <circle cx="210" cy="210" r="62" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/>
+            <path class="draw" d="M210 60 C300 60 300 150 210 150 C120 150 120 240 210 240 C300 240 300 330 210 330 C120 330 120 240 210 240 C300 240 360 210 300 150 C240 90 120 60 120 150 C120 240 60 210 120 270 C180 330 300 360 300 270" fill="none" stroke="#E5484D" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="210" cy="122" r="5" fill="#F2B544"/><circle cx="298" cy="210" r="5" fill="#F2B544"/>
+            <circle cx="210" cy="298" r="5" fill="#F2B544"/><circle cx="122" cy="210" r="5" fill="#F2B544"/>
+            <circle cx="210" cy="210" r="5" fill="#F2B544"/><circle cx="122" cy="122" r="5" fill="#F2B544"/>
+            <circle cx="298" cy="122" r="5" fill="#F2B544"/><circle cx="122" cy="298" r="5" fill="#F2B544"/>
+            <circle cx="298" cy="298" r="5" fill="#F2B544"/>
+          </svg>
+          <div class="g olai-leaf float home-leaf">
+            <div style="font-size:12px;font-weight:600;color:var(--manjal);">தொல்காப்பியம் · நூல் மரபு · 1</div>
+            <div class="serif" style="font-size:17px;">எழுத்து எனப்படுப<br>அகரம் முதல்<br>னகர இறுவாய் முப்பஃது என்ப</div>
+          </div>
+        </div>
+      </div>
+      <div class="g stats-strip" id="homeStats"></div>
+    </section>
+
+    <!-- 2. LEARN PATH -->
+    <section id="pathScreen" style="display:none;">
+      <div class="path-grid">
+        <div style="display:flex;flex-direction:column;gap:18px;" id="pathLeft"></div>
+        <div id="pathCenter"></div>
+        <div id="pathRight"></div>
+      </div>
+    </section>
+
+    <!-- 3. STEP STAGE -->
+    <section id="stepScreen" style="display:none;flex-direction:column;gap:20px;">
+      <div class="step-top">
+        <button class="tt-pill g" id="stepBackBtn">← வழி</button>
+        <div class="bead-track" id="beadBar"></div>
+        <span class="legend" id="stepWhere"></span>
+        <button class="tt-pill g" id="stepPrevBtn">‹</button>
+        <button class="tt-pill g" id="stepNextBtn">›</button>
+      </div>
+      <div class="step-grid">
+        <div class="g step-stage" id="stageLeft"></div>
+        <div class="step-side">
+          <div class="g olai-leaf step-leaf" id="stageRight"></div>
+          <div id="stageOptions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LABS GALLERY / FULLSCREEN LAB -->
+    <section id="labsScreen" style="display:none;flex-direction:column;gap:18px;"></section>
+
+    <!-- 5. LIBRARY (SCHOLAR INDEX) -->
+    <section id="scholarScreen" style="display:none;flex-direction:column;gap:18px;">
+      <div class="g lib-search">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <label for="schQuery" class="sr-only">Search sutras</label>
+        <input id="schQuery" placeholder="தேடு · Search 2,009 sutras ( / )">
+        <span class="legend" id="schCount"></span>
+        <span id="schBooks" style="display:flex;gap:6px;flex-wrap:wrap;"></span>
+      </div>
+      <div class="lib-grid">
+        <div class="g lib-pane" id="schTree"></div>
+        <div class="g lib-pane" id="schList"></div>
+        <div id="schLeaf" style="display:flex;flex-direction:column;gap:14px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Phone bottom tab bar -->
+  <nav class="tt-tabbar g" id="phoneTabs" aria-label="Mobile Navigation">
+    <button data-mode="path" class="active">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M5 6c5-3 9 3 14 0v9c-5 3-9-3-14 0"/></svg>
+      <span>கற்க</span>
+    </button>
+    <button data-mode="labs">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/></svg>
+      <span>ஆய்வகம்</span>
+    </button>
+    <button data-mode="scholar">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM9 5v14"/></svg>
+      <span>சுவடி</span>
+    </button>
+  </nav>
+
+  <script src="/assets/shell.js"></script>
+  <script src="/grammar/tamil.js"></script>
+  <script src="/grammar/engines.js"></script>
+  <script src="/grammar/app.js"></script>
+</body>
+</html>
