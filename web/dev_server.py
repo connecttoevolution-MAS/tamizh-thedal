@@ -360,4 +360,3 @@ class HubHandler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     print("Serving Tamizh Thedal (corpus.db + grammar) at http://localhost:8888")
     ThreadingHTTPServer(("127.0.0.1", 8888), HubHandler).serve_forever()
-EOF

@@ -2,7 +2,7 @@ import os, re, sys, json, time, sqlite3, threading, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 DB_PATH = os.path.expanduser("~/Documents/TamilHub/local_admin/corpus.db")
-PROJECT_ID = "project-28947184-114a-4079-9f5"
+PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT", "your-gcp-project-id")
 LOCATION = "us-central1"
 MODEL = "gemini-2.5-flash"
 BATCH_SIZE = 100
